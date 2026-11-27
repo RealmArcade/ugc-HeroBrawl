@@ -1,0 +1,873 @@
+{
+  "Width": 160,
+  "Depth": 160,
+  "Units": [],
+  "Props": [
+    {
+      "TemplateId": "ancient_column",
+      "PosX": -66.72238,
+      "PosY": 9,
+      "PosZ": 82.25504,
+      "RotationY": 0,
+      "Scale": 3.7999988
+    },
+    {
+      "TemplateId": "ancient_column",
+      "PosX": 69.520325,
+      "PosY": 9,
+      "PosZ": 85.98268,
+      "RotationY": 0,
+      "Scale": 3.7999988
+    },
+    {
+      "TemplateId": "ancient_column_base",
+      "PosX": -14.053532,
+      "PosY": 9,
+      "PosZ": 48.003357,
+      "RotationY": 149.99998,
+      "Scale": 4
+    },
+    {
+      "TemplateId": "ancient_column_base",
+      "PosX": 14.150912,
+      "PosY": 9,
+      "PosZ": 46.841927,
+      "RotationY": 15,
+      "Scale": 4
+    },
+    {
+      "TemplateId": "ancient_column_base",
+      "PosX": -15.905109,
+      "PosY": 9,
+      "PosZ": 124.07251,
+      "RotationY": 149.99998,
+      "Scale": 4
+    },
+    {
+      "TemplateId": "ancient_column_base",
+      "PosX": 15.760605,
+      "PosY": 9,
+      "PosZ": 124.96317,
+      "RotationY": 209.99998,
+      "Scale": 4
+    },
+    {
+      "TemplateId": "ancient_ruin_arch",
+      "PosX": -0.18035841,
+      "PosY": 9,
+      "PosZ": 49.017605,
+      "RotationY": 0,
+      "Scale": 4.1
+    },
+    {
+      "TemplateId": "ancient_ruin_arch",
+      "PosX": 1.092026,
+      "PosY": 9,
+      "PosZ": 125.04903,
+      "RotationY": 0,
+      "Scale": 4
+    },
+    {
+      "TemplateId": "candle_pedestal",
+      "PosX": -121.473404,
+      "PosY": 3.9823148,
+      "PosZ": -62.367676,
+      "RotationY": 149.99998,
+      "Scale": 0.8499999
+    },
+    {
+      "TemplateId": "candle_pedestal",
+      "PosX": -123.2268,
+      "PosY": 3.3797636,
+      "PosZ": -64.20355,
+      "RotationY": 150,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "candle_pedestal",
+      "PosX": -122.94677,
+      "PosY": 3.517302,
+      "PosZ": -61.900253,
+      "RotationY": 150,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "candle_pedestal",
+      "PosX": -33.561707,
+      "PosY": 3,
+      "PosZ": -66.23695,
+      "RotationY": 149.99998,
+      "Scale": 0.7499999
+    },
+    {
+      "TemplateId": "candle_pedestal",
+      "PosX": -32.473675,
+      "PosY": 3,
+      "PosZ": -67.74801,
+      "RotationY": 150,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "candle_pedestal",
+      "PosX": -31.895893,
+      "PosY": 3,
+      "PosZ": -66.01018,
+      "RotationY": 150,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": -27.963505,
+      "PosY": 9,
+      "PosZ": 47.677746,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": -30.384918,
+      "PosY": 9,
+      "PosZ": 55.65554,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": 30.89832,
+      "PosY": 9,
+      "PosZ": 50.034748,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": 35.923885,
+      "PosY": 9,
+      "PosZ": 57.082428,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": -48.018925,
+      "PosY": 9,
+      "PosZ": 120.50579,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": -36.980984,
+      "PosY": 9,
+      "PosZ": 121.402405,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": 40.973495,
+      "PosY": 9,
+      "PosZ": 119.57013,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_13",
+      "PosX": 44.577316,
+      "PosY": 9,
+      "PosZ": 118.89163,
+      "RotationY": 150,
+      "Scale": 1.5
+    },
+    {
+      "TemplateId": "crystal_cluster_32",
+      "PosX": -22.298754,
+      "PosY": 8.626814,
+      "PosZ": 58.14624,
+      "RotationY": 209.99998,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_cluster_32",
+      "PosX": 23.732449,
+      "PosY": 9,
+      "PosZ": 57.59877,
+      "RotationY": 150,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_cluster_32",
+      "PosX": -23.681572,
+      "PosY": 8.851135,
+      "PosZ": 115.95036,
+      "RotationY": 194.99998,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_cluster_32",
+      "PosX": 21.346449,
+      "PosY": 9,
+      "PosZ": 116.27127,
+      "RotationY": 150,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": -32.442993,
+      "PosY": 9,
+      "PosZ": 52.401222,
+      "RotationY": 0,
+      "Scale": 4.2
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": -27.82682,
+      "PosY": 9,
+      "PosZ": 52.77725,
+      "RotationY": 0,
+      "Scale": 2.2000003
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": -34.175488,
+      "PosY": 9,
+      "PosZ": 56.121983,
+      "RotationY": 0,
+      "Scale": 1.6
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": 33.085583,
+      "PosY": 9,
+      "PosZ": 54.64411,
+      "RotationY": 0,
+      "Scale": 2.7
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": 37.234093,
+      "PosY": 9,
+      "PosZ": 54.16131,
+      "RotationY": 329.99997,
+      "Scale": 4.2
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": 39.261623,
+      "PosY": 9,
+      "PosZ": 57.77546,
+      "RotationY": 0,
+      "Scale": 1.6
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": -44.82987,
+      "PosY": 9,
+      "PosZ": 117.64039,
+      "RotationY": 0,
+      "Scale": 2.7
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": -39.41502,
+      "PosY": 9,
+      "PosZ": 119.70829,
+      "RotationY": 0,
+      "Scale": 1.6
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": -41.681007,
+      "PosY": 9,
+      "PosZ": 122.7252,
+      "RotationY": 0,
+      "Scale": 4.2
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": 38.890903,
+      "PosY": 9,
+      "PosZ": 124.29714,
+      "RotationY": 0,
+      "Scale": 2.7
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": 48.78512,
+      "PosY": 9,
+      "PosZ": 118.756516,
+      "RotationY": 0,
+      "Scale": 1.6
+    },
+    {
+      "TemplateId": "crystal_formation_2",
+      "PosX": 45.811577,
+      "PosY": 9,
+      "PosZ": 122.33485,
+      "RotationY": 30,
+      "Scale": 4.2
+    },
+    {
+      "TemplateId": "crystal_monolith_altar",
+      "PosX": 1.359368,
+      "PosY": 3,
+      "PosZ": 85.55762,
+      "RotationY": 0,
+      "Scale": 4.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": -75.06802,
+      "PosY": 3,
+      "PosZ": 44.3863,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": -50.25044,
+      "PosY": 9,
+      "PosZ": 62.260933,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": -53.296066,
+      "PosY": 9,
+      "PosZ": 104.664345,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": 70.1796,
+      "PosY": 3,
+      "PosZ": 49.502533,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": 52.985462,
+      "PosY": 9,
+      "PosZ": 68.88009,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": -66.70949,
+      "PosY": 3,
+      "PosZ": 119.949295,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": 54.045116,
+      "PosY": 9,
+      "PosZ": 104.98022,
+      "RotationY": 0,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "crystal_ore_1",
+      "PosX": 71.89741,
+      "PosY": 3,
+      "PosZ": 110.86998,
+      "RotationY": 150,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -82.942474,
+      "PosY": 3.0052595,
+      "PosZ": -86.63045,
+      "RotationY": 150,
+      "Scale": 1.2
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -78.85204,
+      "PosY": 3.0052595,
+      "PosZ": -89.29792,
+      "RotationY": 150,
+      "Scale": 2.95
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -98.85056,
+      "PosY": 3.0323386,
+      "PosZ": -64.220085,
+      "RotationY": 150,
+      "Scale": 1.25
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -101.388435,
+      "PosY": 3.0020504,
+      "PosZ": -67.71402,
+      "RotationY": 0,
+      "Scale": 1.65
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -55.571712,
+      "PosY": 3,
+      "PosZ": -72.65238,
+      "RotationY": 0,
+      "Scale": 1.65
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -57.123024,
+      "PosY": 3.0003598,
+      "PosZ": -67.68796,
+      "RotationY": 150,
+      "Scale": 3.25
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -100.7574,
+      "PosY": 3.000478,
+      "PosZ": -60.181747,
+      "RotationY": 0,
+      "Scale": 1.65
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -104.42058,
+      "PosY": 3,
+      "PosZ": -64.28509,
+      "RotationY": 0,
+      "Scale": 3.5
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -51.838745,
+      "PosY": 3,
+      "PosZ": -71.1925,
+      "RotationY": 0,
+      "Scale": 1.65
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -51.65277,
+      "PosY": 3,
+      "PosZ": -67.53245,
+      "RotationY": 150,
+      "Scale": 1.25
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -74.96364,
+      "PosY": 3,
+      "PosZ": -47.3679,
+      "RotationY": 150,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -81.44743,
+      "PosY": 3,
+      "PosZ": -45.519825,
+      "RotationY": 150,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "dark_rock_spire",
+      "PosX": -76.97807,
+      "PosY": 3,
+      "PosZ": -41.99746,
+      "RotationY": 150,
+      "Scale": 3.35
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 20.267225,
+      "PosY": 3,
+      "PosZ": -105.79798,
+      "RotationY": 270,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 24.938633,
+      "PosY": 3,
+      "PosZ": -109.048836,
+      "RotationY": 45,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 23.07943,
+      "PosY": 3,
+      "PosZ": -18.905983,
+      "RotationY": 329.99997,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 28.464214,
+      "PosY": 3,
+      "PosZ": -15.282276,
+      "RotationY": 0,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 48.607338,
+      "PosY": 3,
+      "PosZ": -70.809074,
+      "RotationY": 45,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 51.20776,
+      "PosY": 3.0016046,
+      "PosZ": -75.91742,
+      "RotationY": 224.99998,
+      "Scale": 1.8000002
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 105.18615,
+      "PosY": 3.0110111,
+      "PosZ": -52.30795,
+      "RotationY": 15,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 108.03145,
+      "PosY": 3.0051298,
+      "PosZ": -78.91609,
+      "RotationY": 0,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 109.60679,
+      "PosY": 3,
+      "PosZ": -49.24909,
+      "RotationY": 209.99998,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 112.76401,
+      "PosY": 3,
+      "PosZ": -77.675995,
+      "RotationY": 314.99997,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 135.8172,
+      "PosY": 3,
+      "PosZ": -113.342224,
+      "RotationY": 0,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 138.639,
+      "PosY": 3.2015848,
+      "PosZ": -108.811325,
+      "RotationY": 314.99997,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 135.10957,
+      "PosY": 3,
+      "PosZ": -17.209936,
+      "RotationY": 30,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "fantasy_house",
+      "PosX": 140.80757,
+      "PosY": 3,
+      "PosZ": -17.47749,
+      "RotationY": 0,
+      "Scale": 1.75
+    },
+    {
+      "TemplateId": "half_timbered_house",
+      "PosX": 15.877373,
+      "PosY": 3,
+      "PosZ": -29.643742,
+      "RotationY": 0,
+      "Scale": 3.4
+    },
+    {
+      "TemplateId": "half_timbered_house",
+      "PosX": 27.03113,
+      "PosY": 3,
+      "PosZ": -115.10884,
+      "RotationY": 30,
+      "Scale": 3.4
+    },
+    {
+      "TemplateId": "half_timbered_house",
+      "PosX": 65.941795,
+      "PosY": 3,
+      "PosZ": -88.95042,
+      "RotationY": 45,
+      "Scale": 3.4
+    },
+    {
+      "TemplateId": "half_timbered_house",
+      "PosX": 101.802246,
+      "PosY": 3,
+      "PosZ": -84.2769,
+      "RotationY": 0,
+      "Scale": 3.4
+    },
+    {
+      "TemplateId": "half_timbered_house",
+      "PosX": 128.87738,
+      "PosY": 3,
+      "PosZ": -10.059456,
+      "RotationY": 209.99998,
+      "Scale": 3.4
+    },
+    {
+      "TemplateId": "half_timbered_house",
+      "PosX": 145.14838,
+      "PosY": 3.0553665,
+      "PosZ": -108.05788,
+      "RotationY": 314.99997,
+      "Scale": 3.4
+    },
+    {
+      "TemplateId": "obelisk_3d_model",
+      "PosX": -78.871155,
+      "PosY": 2.851405,
+      "PosZ": -63.59654,
+      "RotationY": 150,
+      "Scale": 5
+    },
+    {
+      "TemplateId": "ornate_chest",
+      "PosX": -120.199554,
+      "PosY": 3,
+      "PosZ": -95.15547,
+      "RotationY": 45,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "ornate_chest",
+      "PosX": -32.58254,
+      "PosY": 3,
+      "PosZ": -94.39954,
+      "RotationY": 299.99997,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "ornate_chest",
+      "PosX": -120.90416,
+      "PosY": 3,
+      "PosZ": -27.30111,
+      "RotationY": 135,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "ornate_chest",
+      "PosX": -32.722694,
+      "PosY": 3,
+      "PosZ": -25.206656,
+      "RotationY": 224.99998,
+      "Scale": 1.15
+    },
+    {
+      "TemplateId": "scroll_and_scroll_holder",
+      "PosX": -122.155304,
+      "PosY": 3,
+      "PosZ": -92.801605,
+      "RotationY": 15,
+      "Scale": 1.1
+    },
+    {
+      "TemplateId": "scroll_and_scroll_holder",
+      "PosX": -30.59239,
+      "PosY": 3,
+      "PosZ": -92.597466,
+      "RotationY": 60,
+      "Scale": 1.1
+    },
+    {
+      "TemplateId": "scroll_and_scroll_holder",
+      "PosX": -119.49753,
+      "PosY": 3,
+      "PosZ": -25.152252,
+      "RotationY": 60,
+      "Scale": 1.1
+    },
+    {
+      "TemplateId": "scroll_and_scroll_holder",
+      "PosX": -34.383778,
+      "PosY": 3,
+      "PosZ": -24.044876,
+      "RotationY": 179.99992,
+      "Scale": 1
+    },
+    {
+      "TemplateId": "scroll_parchment_roll",
+      "PosX": -123.313545,
+      "PosY": 3,
+      "PosZ": -91.51071,
+      "RotationY": 60,
+      "Scale": 0.6999999
+    },
+    {
+      "TemplateId": "scroll_parchment_roll",
+      "PosX": -28.873144,
+      "PosY": 3,
+      "PosZ": -92.07696,
+      "RotationY": 60,
+      "Scale": 0.79999995
+    },
+    {
+      "TemplateId": "scroll_parchment_roll",
+      "PosX": -118.61645,
+      "PosY": 3,
+      "PosZ": -24.09162,
+      "RotationY": 60,
+      "Scale": 0.5
+    },
+    {
+      "TemplateId": "scroll_parchment_roll",
+      "PosX": -35.85753,
+      "PosY": 3,
+      "PosZ": -23.37639,
+      "RotationY": 60,
+      "Scale": 0.5
+    },
+    {
+      "TemplateId": "shrine_altar",
+      "PosX": -123.49558,
+      "PosY": 3,
+      "PosZ": -96.57309,
+      "RotationY": 240,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "shrine_altar",
+      "PosX": -30.31694,
+      "PosY": 3,
+      "PosZ": -96.22653,
+      "RotationY": 135,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "shrine_altar",
+      "PosX": -123.15034,
+      "PosY": 3,
+      "PosZ": -24.656246,
+      "RotationY": 299.99997,
+      "Scale": 2.4
+    },
+    {
+      "TemplateId": "shrine_altar",
+      "PosX": -31.0351,
+      "PosY": 3,
+      "PosZ": -23.060722,
+      "RotationY": 224.99997,
+      "Scale": 2.35
+    },
+    {
+      "TemplateId": "stone_monolith_1",
+      "PosX": -126.854126,
+      "PosY": 3,
+      "PosZ": -63.355232,
+      "RotationY": 0,
+      "Scale": 4.3
+    },
+    {
+      "TemplateId": "stone_monolith_1",
+      "PosX": -28.884089,
+      "PosY": 3,
+      "PosZ": -65.99291,
+      "RotationY": 0,
+      "Scale": 4.3
+    },
+    {
+      "TemplateId": "stone_tower_5",
+      "PosX": 38.906567,
+      "PosY": 3,
+      "PosZ": -60.85256,
+      "RotationY": 90,
+      "Scale": 2.3
+    },
+    {
+      "TemplateId": "stone_tower_5",
+      "PosX": 81.979095,
+      "PosY": 3.7832217,
+      "PosZ": -104.741104,
+      "RotationY": 0,
+      "Scale": 2.3
+    },
+    {
+      "TemplateId": "stone_tower_5",
+      "PosX": 83.26448,
+      "PosY": 3.0554376,
+      "PosZ": -22.503054,
+      "RotationY": 180,
+      "Scale": 2.3
+    },
+    {
+      "TemplateId": "stone_tower_5",
+      "PosX": 125.5284,
+      "PosY": 3,
+      "PosZ": -63.23324,
+      "RotationY": 270,
+      "Scale": 2.3
+    },
+    {
+      "TemplateId": "stone_water_well",
+      "PosX": 55.278423,
+      "PosY": 2.8547678,
+      "PosZ": -68.478935,
+      "RotationY": 60,
+      "Scale": 1.7
+    },
+    {
+      "TemplateId": "stone_water_well",
+      "PosX": 101.84036,
+      "PosY": 3.4026296,
+      "PosZ": -47.552734,
+      "RotationY": 120,
+      "Scale": 1.7
+    },
+    {
+      "TemplateId": "stone_water_well",
+      "PosX": 104.84258,
+      "PosY": 2.9903493,
+      "PosZ": -74.366516,
+      "RotationY": 180,
+      "Scale": 1.7
+    },
+    {
+      "TemplateId": "vine_wrapped_obelisk",
+      "PosX": 82.395424,
+      "PosY": 3,
+      "PosZ": -64.75105,
+      "RotationY": 0,
+      "Scale": 4
+    }
+  ],
+  "Decals": [],
+  "Items": [],
+  "Vfx": [],
+  "CameraBoundsLeft": -160,
+  "CameraBoundsRight": 160,
+  "CameraBoundsTop": -160,
+  "CameraBoundsBottom": 160,
+  "SkyboxPath": "",
+  "Coordinates": [],
+  "SpawnAnchors": []
+}
