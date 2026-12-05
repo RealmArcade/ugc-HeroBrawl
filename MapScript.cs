@@ -373,7 +373,7 @@ public class MapScript : IWasmModule
         InitializePlayerAlliances(playerStates.Keys.ToList());
     }
 
-    private void HandleChatMessage(string message, UnitId senderUnit)
+    private void HandleChatMessage(string message, int senderPlayerIndex)
     {
         if (string.IsNullOrWhiteSpace(message)) return;
         string trimmed = message.Trim();
@@ -401,7 +401,7 @@ public class MapScript : IWasmModule
         }
         else if (trimmed.StartsWith(TargetDummyCommand, StringComparison.OrdinalIgnoreCase))
         {
-            HandleTargetDummyCommand(senderUnit);
+            HandleTargetDummyCommand(senderPlayerIndex);
         }
         else if (trimmed.StartsWith(UnlockTilesCommand, StringComparison.OrdinalIgnoreCase))
         {
@@ -446,7 +446,7 @@ public class MapScript : IWasmModule
         }
     }
 
-    private void HandleTargetDummyCommand(UnitId senderUnit)
+    private void HandleTargetDummyCommand(int senderPlayerIndex)
     {
         if (!_api.CheatsEnabled)
         {
@@ -454,8 +454,8 @@ public class MapScript : IWasmModule
             return;
         }
 
-        int playerIndex = ResolveRealPlayerIndex(senderUnit.Player);
-        if (!senderUnit.IsValid || !IsRealPlayerSlot(playerIndex) || !playerStates.ContainsKey(playerIndex))
+        int playerIndex = ResolveRealPlayerIndex(senderPlayerIndex);
+        if (!IsRealPlayerSlot(playerIndex) || !playerStates.ContainsKey(playerIndex))
         {
             _api.BroadcastMessage($"Usage: {TargetDummyCommand} (select one of your units first)");
             return;
