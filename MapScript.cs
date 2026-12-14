@@ -25,8 +25,6 @@ public sealed class WallState
     public float YawDegrees;
     public float ExpiresAt;
     public int Slot;
-    public int VfxHandle;
-    public int ObstacleHandle;
 }
 
 public sealed class PendingEffect
@@ -186,6 +184,7 @@ public partial class MapScript : IWasmModule
     private readonly Dictionary<int, WarlockPlayerState> _playerStates = new();
     private readonly Dictionary<int, int> _heroSlots = new();
     private readonly List<WallState> _walls = new();
+    private float _nextWallFootprintAt;
     private readonly List<JoltedBody> _joltedBodies = new();
     private readonly List<int> _joltedThisSweep = new();
     private readonly List<PendingEffect> _pending = new();
@@ -223,6 +222,8 @@ public partial class MapScript : IWasmModule
         _matchSeconds += delta;
         ProcessPending();
         ProcessWalls();
+        TickWallFootprints();
+        TickBodyPushes(delta);
         ProcessUnfreeze();
         TickPendingCasts();
 
@@ -1089,9 +1090,22 @@ public partial class MapScript : IWasmModule
             WallState wall = _walls[i];
             if (_matchSeconds < wall.ExpiresAt) continue;
 
-            _api.RemoveRouteObstacle(wall.ObstacleHandle);
-            _api.DestroyWorldVfx(wall.VfxHandle);
             _walls.RemoveAt(i);
+        }
+    }
+
+    // A wall is drawn as the outline of the ground it claims, redrawn for as long as it stands, because a spawned effect
+    // can no longer be held open and taken down by the script.
+    private void TickWallFootprints()
+    {
+        if (_walls.Count == 0) return;
+        if (_matchSeconds < _nextWallFootprintAt) return;
+
+        _nextWallFootprintAt = _matchSeconds + WallFootprintSeconds * 0.8f;
+        foreach (WallState wall in _walls)
+        {
+            if (wall.ExpiresAt <= _matchSeconds) continue;
+            DrawWallFootprint(wall.Center, wall.YawDegrees);
         }
     }
 
@@ -1200,12 +1214,6 @@ public partial class MapScript : IWasmModule
 
     private void RestoreAllWalls()
     {
-        foreach (WallState wall in _walls)
-        {
-            _api.RemoveRouteObstacle(wall.ObstacleHandle);
-            _api.DestroyWorldVfx(wall.VfxHandle);
-        }
-
         _walls.Clear();
     }
 

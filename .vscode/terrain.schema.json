@@ -416,10 +416,6 @@
                   {
                     "value": 12,
                     "label": "ParticleSystem"
-                  },
-                  {
-                    "value": 13,
-                    "label": "Wall"
                   }
                 ]
               },

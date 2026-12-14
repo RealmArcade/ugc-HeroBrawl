@@ -15,7 +15,6 @@ public partial class MapScript
     private const float MinimumAshLanceFlightSeconds = 0.15f;
     private const float RampartHalfLength = 4.5f;
     private const float RampartHalfWidth = 1f;
-    private const float RampartHeight = 3.1f;
     private const float RampartCastDistance = 10f;
     private const float RampartMinimumDistance = 2f;
     private const float ShoveVerifySeconds = 0.3f;
@@ -56,7 +55,7 @@ public partial class MapScript
     private const int WallEscapeHeadings = 8;
     private const int WallEscapePasses = 4;
 
-    private void HandleSpellCast(UnitId caster, string spellId, Vector3 target)
+    private void HandleSpellCast(UnitId caster, string spellId, Vector3 target, UnitId targetUnit)
     {
         if (_phase != WarlockPhase.Combat) return;
         if (!_heroSlots.TryGetValue(caster.UniqueId, out int slot)) return;
@@ -282,6 +281,56 @@ public partial class MapScript
         return Math.Clamp(resist, 0f, 0.7f);
     }
 
+    // The engine no longer moves a body for the map, so a push is a short slide the script performs itself: it steps a
+    // body along the line the old push described, one tick at a time, and stops where that push stopped.
+    private sealed class BodyPush
+    {
+        public UnitId Unit;
+        public Vector3 Start;
+        public Vector3 Offset;
+        public float Duration;
+        public float Elapsed;
+    }
+
+    private readonly List<BodyPush> _bodyPushes = new();
+
+    private void PushBody(UnitId unit, Vector3 from, float distance, float duration)
+    {
+        if (!unit.IsValid || unit.IsDead) return;
+
+        Vector3 away = unit.Position - from;
+        away = new Vector3(away.X, 0f, away.Z);
+        if (away.LengthSquared() < 0.0001f) away = new Vector3(0f, 0f, 1f);
+
+        float sign = distance >= 0f ? 1f : -1f;
+        _bodyPushes.Add(new BodyPush
+        {
+            Unit = unit,
+            Start = unit.Position,
+            Offset = Normalize(away) * (MathF.Abs(distance) * sign),
+            Duration = MathF.Max(duration, 0.05f)
+        });
+    }
+
+    private void TickBodyPushes(float delta)
+    {
+        for (int index = _bodyPushes.Count - 1; index >= 0; index--)
+        {
+            BodyPush push = _bodyPushes[index];
+            if (!push.Unit.IsValid || push.Unit.IsDead)
+            {
+                _bodyPushes.RemoveAt(index);
+                continue;
+            }
+
+            push.Elapsed += delta;
+            float progress = MathF.Min(1f, push.Elapsed / push.Duration);
+            _api.TeleportUnit(push.Unit, push.Start + push.Offset * progress);
+
+            if (progress >= 1f) _bodyPushes.RemoveAt(index);
+        }
+    }
+
     private void ApplyKnockback(WarlockPlayerState? caster, UnitId target, Vector3 from, float basePush, int level)
     {
         WarlockPlayerState? state = StateOfUnit(target.UniqueId);
@@ -309,7 +358,7 @@ public partial class MapScript
         Vector3 destination = target.Position + direction * travelled;
         Vector3 pushColor = Vector3.Lerp(CollapseColor, CollapseHotColor, MathF.Min(1f, state.Heat / 200f));
 
-        _api.PushUnit(target, from, travelled, 0.28f);
+        PushBody(target, from, travelled, 0.28f);
         _api.SetUnitFacing(target, target.Position - direction);
 
         if (travelled > 1.5f)
@@ -399,7 +448,7 @@ public partial class MapScript
         Vector3 destination = unit.Position + outward * travel;
         if (!IsGroundPassable(destination)) return false;
 
-        _api.PushUnit(unit, unit.Position - outward, travel, 0.22f);
+        PushBody(unit, unit.Position - outward, travel, 0.22f);
         _api.SpawnExpandingBurstSphere(unit.Position, 0.9f, 9f, 0.25f, CollapseColor);
         _api.CreateFloatingText("Jolted", unit.Position + new Vector3(0f, 2.4f, 0f), CollapseColor, 0.9f);
         return true;
@@ -509,14 +558,13 @@ public partial class MapScript
         {
             // Aimed at something already at the caster's feet, the lance lands before it can be seen flying. The band it
             // crossed is still shown for the one moment it took, so the hit is never damage from nowhere.
-            _api.DrawCastTelegraph(
-                CastTelegraphShape.Line, origin, end, AshLanceBandHalfWidth * 2f, MinimumAshLanceFlightSeconds, CollapseColor);
+            DrawLineTelegraph(origin, end, AshLanceBandHalfWidth * 2f, MinimumAshLanceFlightSeconds, CollapseColor);
             ResolveAshLance(state, level, origin, end, damage, push);
             _api.SpawnGroundShockwave(end, heading, 10f, 16f, 0.35f, CollapseColor);
             return;
         }
 
-        _api.DrawCastTelegraph(CastTelegraphShape.Line, origin, end, AshLanceBandHalfWidth * 2f, flightSeconds, CollapseColor);
+        DrawLineTelegraph(origin, end, AshLanceBandHalfWidth * 2f, flightSeconds, CollapseColor);
         _api.SpawnProjectile("weapon/fire_lance", origin, end, AshLanceSpeed);
         Schedule(flightSeconds, () =>
         {
@@ -568,7 +616,7 @@ public partial class MapScript
         int slot = state.Slot;
         float[] damage = { 30f, 45f, 60f };
         float[] pull = { 6f, 7f, 8f };
-        _api.DrawCastTelegraph(CastTelegraphShape.Line, state.Hero.Position, enemy.Position, 1.6f, HookTelegraphSeconds, CollapseColor);
+        DrawLineTelegraph(state.Hero.Position, enemy.Position, 1.6f, HookTelegraphSeconds, CollapseColor);
         Schedule(HookTelegraphSeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
@@ -588,9 +636,13 @@ public partial class MapScript
 
     private void PullToward(UnitId enemy, Vector3 destination, float distance)
     {
+        if (!enemy.IsValid || enemy.IsDead) return;
+
         // A pull towards the caster is a push away from him with a negative distance. It still stops short of a wall,
         // which is what this did before; it now draws a body travelling instead of one blinking.
-        _api.PushUnit(enemy, destination, -distance, 0.3f, PushPathMode.StopAtObstacle);
+        Vector3 toward = Normalize(destination - enemy.Position);
+        float travelled = DistanceBeforeWall(enemy.Position, toward, distance);
+        PushBody(enemy, destination, -travelled, 0.3f);
     }
 
     private void CastEmberstep(WarlockPlayerState state, Vector3 target, int level)
@@ -646,7 +698,7 @@ public partial class MapScript
 
         // The bloom lands on the aim point after a delay, so the circle it will land on is shown for that whole delay.
         // Without it the damage arrived on ground nobody had been warned about.
-        _api.DrawCastTelegraph(CastTelegraphShape.Circle, target, target, SlagBloomRadius, SlagBloomDelaySeconds, CollapseColor);
+        DrawCircleTelegraph(target, SlagBloomRadius, SlagBloomDelaySeconds, CollapseColor);
         Schedule(SlagBloomDelaySeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
@@ -720,20 +772,11 @@ public partial class MapScript
         Vector3[] footprint = WallFootprintSamples(center, RampartHalfLength, RampartHalfWidth, wallYaw, 0f);
         if (!WallFootprintIsOpen(center, wallYaw, footprint)) return false;
 
-        int obstacleHandle = _api.AddRouteObstacle(center.X, center.Z, RampartHalfLength, RampartHalfWidth, wallYaw, PathingFlags.Ground);
-        if (obstacleHandle == 0) return false;
-
         WallAxes(wallYaw, out _, out Vector3 widthAxis);
         float duration = RampartDuration(level);
-        Vector3 vfxSize = new(RampartHalfWidth * 2f, RampartHeight, RampartHalfLength * 2f);
 
-        int vfxHandle = _api.SpawnWorldVfx("warlock/rampart_wall", center, vfxSize, wallYaw, 0f);
-        if (vfxHandle <= 0)
-        {
-            _api.RemoveRouteObstacle(obstacleHandle);
-            return false;
-        }
-
+        // The engine no longer holds a route obstacle for the map, so the wall blocks bodies with the footprint the script
+        // already tests: a body standing in it is shoved out, and a push that meets it ends there.
         WallState rampart = new WallState
         {
             Center = center,
@@ -743,9 +786,7 @@ public partial class MapScript
             FootprintHalfWidth = RampartHalfWidth,
             YawDegrees = wallYaw,
             ExpiresAt = _matchSeconds + duration,
-            Slot = state.Slot,
-            VfxHandle = vfxHandle,
-            ObstacleHandle = obstacleHandle
+            Slot = state.Slot
         };
         _walls.Add(rampart);
 
@@ -967,7 +1008,7 @@ public partial class MapScript
         if (!enemy.IsValid) return;
         int slot = state.Slot;
         float[] damage = { 35f, 50f, 65f };
-        _api.DrawCastTelegraph(CastTelegraphShape.Line, state.Hero.Position, enemy.Position, 3.5f, BrandTelegraphSeconds, CollapseColor);
+        DrawLineTelegraph(state.Hero.Position, enemy.Position, 3.5f, BrandTelegraphSeconds, CollapseColor);
         Schedule(BrandTelegraphSeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
@@ -1009,10 +1050,10 @@ public partial class MapScript
         float[] damage = { 90f, 130f, 170f };
         float[] push = { 12f, 15f, 18f };
         _api.SpawnTargetIndicator(target, new Vector3(5f, 0f, 5f));
-        _api.DrawCastTelegraph(CastTelegraphShape.Circle, target, target, AnvilCrushRadius, AnvilCrushSeconds, CollapseColor);
+        DrawCircleTelegraph(target, AnvilCrushRadius, AnvilCrushSeconds, CollapseColor);
         // The circle says which ground will be hit; a column standing on it for the whole wind-up says the hit is coming
         // from above, which is the one thing the flat circle could not state about an anvil dropped from the sky.
-        _api.SpawnWorldVfx(AnvilFallVfxId, target, AnvilFallExtents, 0f, AnvilCrushSeconds);
+        _api.SpawnVisualEffect(AnvilFallVfxId, target, AnvilFallExtents.X * 0.5f);
         Schedule(AnvilCrushSeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
@@ -1035,7 +1076,7 @@ public partial class MapScript
         float[] push = { 7f, 9f, 11f };
         Vector3 center = new(target.X, state.Hero.Position.Y, target.Z);
 
-        _api.DrawCastTelegraph(CastTelegraphShape.Circle, center, center, SlagTideRadius, SlagTideTelegraphSeconds, CollapseColor);
+        DrawCircleTelegraph(center, SlagTideRadius, SlagTideTelegraphSeconds, CollapseColor);
         Schedule(SlagTideTelegraphSeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
@@ -1096,7 +1137,7 @@ public partial class MapScript
 
         // The caster is rooted for the whole wind-up, so the ground the eruption will cover is drawn for as long as he
         // cannot move: the pause is seen to be aimed at something instead of being a second and a half of nothing.
-        _api.DrawCastTelegraph(CastTelegraphShape.Circle, center, center, CalderaRadius, CalderaWindupSeconds, CollapseColor);
+        DrawCircleTelegraph(center, CalderaRadius, CalderaWindupSeconds, CollapseColor);
 
         Schedule(CalderaWindupSeconds, () =>
         {
@@ -1187,35 +1228,23 @@ public partial class MapScript
 
     private void ShowAnchorMark(WarlockPlayerState state)
     {
-        ClearAnchorMark(state);
         if (!state.Hero.IsValid) return;
 
-        state.AnchorMark = _api.SpawnWorldVfx(GraveAnchorVfxId, state.AnchorPosition, AnchorMarkExtents, 0f, 0f);
+        // A spawned effect now carries its own lifetime, so the ward's mark is spawned where the ward stands and fades on
+        // its own instead of being taken down by the script.
+        _api.SpawnVisualEffect(GraveAnchorVfxId, state.AnchorPosition, AnchorMarkExtents.X * 0.5f);
     }
 
-    private void ClearAnchorMark(WarlockPlayerState state)
-    {
-        if (state.AnchorMark <= 0) return;
-
-        _api.DestroyWorldVfx(state.AnchorMark);
-        state.AnchorMark = 0;
-    }
+    private void ClearAnchorMark(WarlockPlayerState state) => state.AnchorMark = 0;
 
     private void ShowBeaconMark(WarlockPlayerState state)
     {
-        ClearBeaconMark(state);
         if (!state.Hero.IsValid) return;
 
-        state.BeaconMark = _api.SpawnWorldVfx(EmberBeaconVfxId, state.Beacon, BeaconMarkExtents, 0f, 0f);
+        _api.SpawnVisualEffect(EmberBeaconVfxId, state.Beacon, BeaconMarkExtents.X * 0.5f);
     }
 
-    private void ClearBeaconMark(WarlockPlayerState state)
-    {
-        if (state.BeaconMark <= 0) return;
-
-        _api.DestroyWorldVfx(state.BeaconMark);
-        state.BeaconMark = 0;
-    }
+    private void ClearBeaconMark(WarlockPlayerState state) => state.BeaconMark = 0;
 
     private void DrawShoveCircle(Vector3 center, float duration) =>
         DrawGroundCircle(center, EmberShoveRadius, CollapseColor, duration, ShoveRingWidth, ShoveRingSegments);

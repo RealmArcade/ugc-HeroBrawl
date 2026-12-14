@@ -7,7 +7,9 @@ using Realm.MapAPI;
 
 public partial class MapScript
 {
-    private const float AbilityImpactMinSeconds = 0.35f;
+    private const float AbilityEffectMinScale = 0.4f;
+    private const float TelegraphRingWidth = 0.25f;
+    private const int TelegraphRingSegments = 32;
     private const float PassiveFlashSeconds = 0.5f;
     private const float PassiveFlashExtent = 1.3f;
     private const float PassiveFlashHeight = 1.6f;
@@ -162,13 +164,25 @@ public partial class MapScript
         PlaySound(soundId, at);
     }
 
+    // A spawned effect now carries its own lifetime, so an impact states only where it stands and how wide it is. The
+    // height and the seconds a call site still passes described the old world effect and are no longer read.
     private void SpawnImpact(string vfxId, Vector3 position, float radius, float height, float seconds) =>
-        _api.SpawnWorldVfx(vfxId, position, new Vector3(radius * 2f, height, radius * 2f), 0f, MathF.Max(seconds, AbilityImpactMinSeconds));
+        _api.SpawnVisualEffect(vfxId, position, MathF.Max(radius, AbilityEffectMinScale));
 
     private void SpawnFloorMark(string vfxId, Vector3 position, float radius, float seconds, float yawDegrees) =>
-        _api.SpawnGroundDecal(vfxId, position, new Vector3(radius * 2f, 1f, radius * 2f), yawDegrees, seconds);
+        _api.SpawnVisualEffect(vfxId, position, MathF.Max(radius, AbilityEffectMinScale));
 
-    private void PlaySound(string soundId, Vector3 position) => _api.PlaySoundAt(soundId, position);
+    // A cast sound is now stated on the ability template as CastSound, which the engine plays on the cast itself. A map
+    // can no longer play a positional sound of its own, so this stays empty and the template carries the sound.
+    private void PlaySound(string soundId, Vector3 position)
+    {
+    }
+
+    private void DrawLineTelegraph(Vector3 from, Vector3 to, float width, float seconds, Vector3 color) =>
+        _api.DrawLineOnTerrain(new Vector2(from.X, from.Z), new Vector2(to.X, to.Z), color, seconds, width);
+
+    private void DrawCircleTelegraph(Vector3 center, float radius, float seconds, Vector3 color) =>
+        DrawGroundCircle(center, radius, color, seconds, TelegraphRingWidth, TelegraphRingSegments);
 
     private static float YawDegrees(Vector3 from, Vector3 to)
     {

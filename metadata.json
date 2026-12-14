@@ -1,7 +1,8 @@
 {
-  "license": "https://www.realm-game.com/RealmPlatform_UGC_License_v2.txt",
+  "license": "https://www.realm-game.com/RealmPlatform_UGC_License.txt",
   "GameBuildNumber": "v0.0.7",
   "EngineGeneration": 1,
+  "Strings": {},
   "MapProperties": {
     "MapName": "warlock",
     "MapDescription": null,
@@ -97,7 +98,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -134,6 +136,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -188,7 +191,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -225,6 +229,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -279,7 +284,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -316,6 +322,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -370,7 +377,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -407,6 +415,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -461,7 +470,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -498,6 +508,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -552,7 +563,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -589,6 +601,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -643,7 +656,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -680,6 +694,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -734,7 +749,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -771,6 +787,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -825,7 +842,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -862,6 +880,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -916,7 +935,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -953,6 +973,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1007,7 +1028,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1044,6 +1066,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1098,7 +1121,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1135,6 +1159,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1189,7 +1214,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1226,6 +1252,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1280,7 +1307,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1317,6 +1345,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1371,7 +1400,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1408,6 +1438,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1462,7 +1493,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1499,6 +1531,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1553,7 +1586,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1590,6 +1624,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1644,7 +1679,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1681,6 +1717,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1735,7 +1772,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1772,6 +1810,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1826,7 +1865,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1863,6 +1903,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -1917,7 +1958,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -1954,6 +1996,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2008,7 +2051,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2045,6 +2089,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2099,7 +2144,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2136,6 +2182,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2190,7 +2237,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2227,6 +2275,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2281,7 +2330,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2318,6 +2368,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2372,7 +2423,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2409,6 +2461,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2463,7 +2516,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2500,6 +2554,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2554,7 +2609,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2591,6 +2647,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2645,7 +2702,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2682,6 +2740,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2736,7 +2795,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2773,6 +2833,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2827,7 +2888,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2864,6 +2926,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -2918,7 +2981,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -2955,6 +3019,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3009,7 +3074,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3046,6 +3112,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3100,7 +3167,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3137,6 +3205,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3191,7 +3260,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3228,6 +3298,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3282,7 +3353,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3319,6 +3391,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3373,7 +3446,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3410,6 +3484,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3473,7 +3548,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3534,6 +3610,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3597,7 +3674,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3658,6 +3736,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3721,7 +3800,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3782,6 +3862,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3857,7 +3938,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -3916,6 +3998,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -3979,7 +4062,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4040,6 +4124,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4103,7 +4188,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4164,6 +4250,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4227,7 +4314,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4288,6 +4376,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4351,7 +4440,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4412,6 +4502,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4475,7 +4566,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4536,6 +4628,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4599,7 +4692,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4660,6 +4754,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4723,7 +4818,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4784,6 +4880,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4847,7 +4944,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -4908,6 +5006,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -4971,7 +5070,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5032,6 +5132,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5095,7 +5196,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5156,6 +5258,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5219,7 +5322,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5280,6 +5384,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5343,7 +5448,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5404,6 +5510,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5467,7 +5574,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5528,6 +5636,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5591,7 +5700,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5652,6 +5762,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5715,7 +5826,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5776,6 +5888,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5839,7 +5952,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -5900,6 +6014,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -5963,7 +6078,8 @@
           "swap_tile_units"
         ],
         "XpBounty": 25,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6024,6 +6140,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       }
@@ -6080,7 +6197,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": [],
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6117,6 +6235,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6171,7 +6290,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": [],
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6214,6 +6334,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6268,7 +6389,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": [],
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6311,6 +6433,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6365,7 +6488,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6408,6 +6532,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6462,7 +6587,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": [],
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6505,6 +6631,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6559,7 +6686,8 @@
         "IncludeInDefaultHotkeySelection": true,
         "Abilities": null,
         "XpBounty": 0,
-        "ExperiencePerLevel": 0,
+        "XPRequiredFirstLevel": 0,
+        "XPRequiredIncreasePercentPerLevel": 0,
         "MaxLevel": 0,
         "Level": 1,
         "PathingCapabilities": null,
@@ -6605,6 +6733,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       }
@@ -6645,6 +6774,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6683,6 +6813,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       }
@@ -6710,6 +6841,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6735,6 +6867,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6760,6 +6893,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6785,6 +6919,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6810,6 +6945,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6835,6 +6971,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6860,6 +6997,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6885,6 +7023,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6910,6 +7049,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6935,6 +7075,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6960,6 +7101,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -6985,6 +7127,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7010,6 +7153,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7035,6 +7179,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7060,6 +7205,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7085,6 +7231,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7110,6 +7257,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7135,6 +7283,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7160,6 +7309,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7185,6 +7335,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7210,6 +7361,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7235,6 +7387,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7260,6 +7413,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7285,6 +7439,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7310,6 +7465,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7335,6 +7491,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7360,6 +7517,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7385,6 +7543,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7410,6 +7569,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7435,6 +7595,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7460,6 +7621,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7485,6 +7647,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7510,6 +7673,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7535,6 +7699,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": null,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7560,6 +7725,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7585,6 +7751,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       },
@@ -7610,6 +7777,7 @@
         "ProceduralAnimation": null,
         "EnableProceduralAnimation": false,
         "PseudoSockets": null,
+        "WeaponSocket": null,
         "DespawnShader": null,
         "Attribution_ImportedFromMap": null
       }
@@ -7621,6 +7789,7 @@
         "Description": "Costs 153 gold per level, up to level 3. Hurls a lance of ash in a line. 45/65/85 damage and 4/5/6 knockback. It strikes every enemy in the band it crosses, whatever its height in the arena.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_spear.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -7634,14 +7803,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": {
-          "Range": 12,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 0,
         "GridY": 0,
@@ -7654,6 +7815,7 @@
         "Description": "Costs 153 gold per level, up to level 3. A slag hook bites the first enemy in a line. 30/45/60 damage and pulls 6/7/8.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "flame_trident_1.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -7667,14 +7829,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": {
-          "Range": 12,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 0,
         "GridY": 0,
@@ -7687,6 +7841,7 @@
         "Description": "Costs 153 gold per level, up to level 3. Blinks 6.5 units and scorches the trail for 12/18/24.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "magic_boots.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -7700,14 +7855,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": {
-          "Range": 9,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 0,
         "GridY": 0,
@@ -7720,6 +7867,7 @@
         "Description": "Costs 153 gold per level, up to level 3. A palm shockwave in a cone. 35/50/65 damage and 7/9/11 knockback.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "electric_punch.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -7733,7 +7881,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": null,
         "GridX": 0,
         "GridY": 0,
@@ -7746,6 +7893,7 @@
         "Description": "Costs 153 gold per level, up to level 3. A delayed bloom of slag. 50/70/90 damage and 6/7/8 knockback after 0.8s.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "volcanic_earthshot.rtex",
         "ManaCost": 30,
         "CostGold": 0,
@@ -7759,14 +7907,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3.2,
-        "Preview": {
-          "Range": 10,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 0,
         "GridY": 0,
@@ -7779,6 +7919,7 @@
         "Description": "Costs 160 gold per level, up to level 3. A molten punch. 55/80/105 damage and 9/11/13 knockback.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "fire_power_punch.rtex",
         "ManaCost": 30,
         "CostGold": 0,
@@ -7792,7 +7933,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3.4,
-        "Preview": null,
         "Effects": null,
         "GridX": 1,
         "GridY": 0,
@@ -7805,6 +7945,7 @@
         "Description": "Costs 160 gold per level, up to level 3. Raises a slag wall about 9 m long and 3.1 m tall that blocks ground movement for 12/14/16s and shoves clear anyone caught inside it.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "stone_forge.rtex",
         "ManaCost": 35,
         "CostGold": 0,
@@ -7818,14 +7959,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": {
-          "Range": 10,
-          "Length": 9,
-          "Width": 2,
-          "YawDegrees": 90,
-          "MaxDistance": 0,
-          "MinDistance": 2
-        },
         "Effects": null,
         "GridX": 1,
         "GridY": 0,
@@ -7838,6 +7971,7 @@
         "Description": "Costs 160 gold per level, up to level 3. Chains nearby enemies inward for 25/35/45 and slows them by 30%.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "lightning_gem.rtex",
         "ManaCost": 35,
         "CostGold": 0,
@@ -7851,7 +7985,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5.5,
-        "Preview": null,
         "Effects": null,
         "GridX": 1,
         "GridY": 0,
@@ -7864,6 +7997,7 @@
         "Description": "Costs 160 gold per level, up to level 3. Rides a vent 8 units and erupts at the origin for 40/55/70.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_elemental_2.rtex",
         "ManaCost": 30,
         "CostGold": 0,
@@ -7877,14 +8011,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": {
-          "Range": 9,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 1,
         "GridY": 0,
@@ -7897,6 +8023,7 @@
         "Description": "Costs 160 gold per level, up to level 3. Heals 12/16/20% maximum health and burns nearby enemies for 25/40/55.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "divine_flame.rtex",
         "ManaCost": 30,
         "CostGold": 0,
@@ -7910,7 +8037,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 4,
-        "Preview": null,
         "Effects": null,
         "GridX": 1,
         "GridY": 0,
@@ -7923,6 +8049,7 @@
         "Description": "Costs 173 gold per level, up to level 3. Gains armor, speed and 15/20/25% knockback resistance for 2.5s.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "magic_shield_3.rtex",
         "ManaCost": 30,
         "CostGold": 0,
@@ -7936,7 +8063,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 2,
         "GridY": 0,
@@ -7949,6 +8075,7 @@
         "Description": "Costs 173 gold per level, up to level 3. A 100/150/200 shield for 5s that reflects knockback and 10/15/20 damage.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "crystal_shield.rtex",
         "ManaCost": 35,
         "CostGold": 0,
@@ -7962,7 +8089,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 2,
         "GridY": 0,
@@ -7975,6 +8101,7 @@
         "Description": "Costs 173 gold per level, up to level 3. Anchors for 6s. The first ring-out returns the caster and heals 10%.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "ancient_pool.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -7988,7 +8115,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 2,
         "GridY": 0,
@@ -8001,6 +8127,7 @@
         "Description": "Costs 173 gold per level, up to level 3. Brands the first enemy in a zone for 35/50/65 and a 40% slow.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "flaming_skull_1.rtex",
         "ManaCost": 30,
         "CostGold": 0,
@@ -8014,14 +8141,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3.5,
-        "Preview": {
-          "Range": 10,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 2,
         "GridY": 0,
@@ -8034,6 +8153,7 @@
         "Description": "Costs 173 gold per level, up to level 3. Leaves a beacon for 6s. Recast to return to it.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "clock.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -8047,7 +8167,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 2,
         "GridY": 0,
@@ -8060,6 +8179,7 @@
         "Description": "Costs 200 gold per level, up to level 3. Calls a meteor after 1.2s for 90/130/170 and 12/15/18 knockback.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "meteor_strike.rtex",
         "ManaCost": 60,
         "CostGold": 0,
@@ -8073,14 +8193,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": {
-          "Range": 14,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 3,
         "GridY": 0,
@@ -8093,6 +8205,7 @@
         "Description": "Costs 200 gold per level, up to level 3. A tide of slag for 70/100/130 and 7/9/11 knockback.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "blue_energy_tornado.rtex",
         "ManaCost": 60,
         "CostGold": 0,
@@ -8106,14 +8219,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 9,
-        "Preview": {
-          "Range": 12,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 3,
         "GridY": 0,
@@ -8126,6 +8231,7 @@
         "Description": "Costs 200 gold per level, up to level 3. Swaps places with an enemy, stuns for 0.3s and deals 40/60/80.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "cosmic_orb.rtex",
         "ManaCost": 55,
         "CostGold": 0,
@@ -8139,14 +8245,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": {
-          "Range": 12,
-          "Length": 0,
-          "Width": 0,
-          "YawDegrees": 0,
-          "MaxDistance": 0,
-          "MinDistance": 0
-        },
         "Effects": null,
         "GridX": 3,
         "GridY": 0,
@@ -8159,6 +8257,7 @@
         "Description": "Costs 200 gold per level, up to level 3. Grows for 8s: more health, size and 30/40/50% knockback resistance.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "stone_lich.rtex",
         "ManaCost": 65,
         "CostGold": 0,
@@ -8172,7 +8271,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 3,
         "GridY": 0,
@@ -8185,6 +8283,7 @@
         "Description": "Costs 200 gold per level, up to level 3. Roots for 1.5s, then erupts for 100/140/180 and 11/13/15 knockback.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "energy_explosion.rtex",
         "ManaCost": 65,
         "CostGold": 0,
@@ -8198,7 +8297,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 8,
-        "Preview": null,
         "Effects": null,
         "GridX": 3,
         "GridY": 0,
@@ -8211,6 +8309,7 @@
         "Description": "Invokes a spirit of ancient ancestors to mend and protect allied ground forces in the targeted area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "magic_essence_1.rtex",
         "ManaCost": 50,
         "CostGold": 0,
@@ -8224,7 +8323,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 4,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8256,6 +8354,7 @@
         "Description": "Basic ability of Arcane Scholar. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "starlight_missile.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -8269,7 +8368,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8301,6 +8399,7 @@
         "Description": "Tactical defense spell of Astral Paragon. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "divine_king_statue.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8314,7 +8413,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8346,6 +8444,7 @@
         "Description": "Heavy tactical spell of Vanguard Sentinel. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "demon_lord_3.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -8359,7 +8458,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8391,6 +8489,7 @@
         "Description": "Tactical defense spell of Iron Warlord. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "orc_war_chariot.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8404,7 +8503,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8436,6 +8534,7 @@
         "Description": "Tactical defense spell of Flame Archon. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "blue_magic_shield_2.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8449,7 +8548,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8481,6 +8579,7 @@
         "Description": "Heavy tactical spell of Sun Priest. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "lightning_strike_3.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -8494,7 +8593,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8526,6 +8624,7 @@
         "Description": "Tactical defense spell of Blood Berserker. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "vampire_blood.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8539,7 +8638,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8571,6 +8669,7 @@
         "Description": "Basic ability of Stone Guardian. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "wooden_cannon.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -8584,7 +8683,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8616,6 +8714,7 @@
         "Description": "Basic ability of Storm Caller. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "lightning_hammer_1.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -8629,7 +8728,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8661,6 +8759,7 @@
         "Description": "Heavy tactical spell of Shadow Strider. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "wolf_ogre.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -8674,7 +8773,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8706,6 +8804,7 @@
         "Description": "Tactical defense spell of Coral Vanguard. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "spiked_coral_crawler.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8719,7 +8818,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8751,6 +8849,7 @@
         "Description": "Heavy tactical spell of Astral Paragon. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "cosmic_orb.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -8764,7 +8863,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8796,6 +8894,7 @@
         "Description": "Tactical defense spell of Crystal Weaver. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "ice_blast_arrow.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8809,7 +8908,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2.5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8841,6 +8939,7 @@
         "Description": "Heavy tactical spell of Tempest Chaser. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "blue_energy_tornado.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -8854,7 +8953,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8886,6 +8984,7 @@
         "Description": "[X] Bola de fuego — Daño 50 en área (radio 4)",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_breath.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -8899,7 +8998,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 4,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -8931,6 +9029,7 @@
         "Description": "Tactical defense spell of Vanguard Sentinel. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "alliance_flag.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -8944,7 +9043,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -8976,6 +9074,7 @@
         "Description": "Basic ability of Blood Berserker. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_spear.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -8989,7 +9088,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9021,6 +9119,7 @@
         "Description": "Heavy tactical spell of Frost Warden. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "ice_spike.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -9034,7 +9133,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9066,6 +9164,7 @@
         "Description": "Basic ability of Tempest Chaser. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "golden_axe.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9079,7 +9178,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9111,6 +9209,7 @@
         "Description": "Tactical defense spell of Frost Warden. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "ice_castle_gateway.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9124,7 +9223,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9156,6 +9254,7 @@
         "Description": "Basic ability of Shadow Weaver. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "lightning_strike_1.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9169,7 +9268,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9201,6 +9299,7 @@
         "Description": "Tactical defense spell of Shadow Strider. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "blue_turtle.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9214,7 +9313,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9246,6 +9344,7 @@
         "Description": "Tactical defense spell of Stone Guardian. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "ancient_tree_eyes.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9259,7 +9358,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9291,6 +9389,7 @@
         "Description": "Tactical defense spell of Chrono Weaver. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "golden_boots.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9304,7 +9403,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9336,6 +9434,7 @@
         "Description": "Basic ability of Iron Warlord. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "purple_lightning_fist.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9349,7 +9448,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9381,6 +9479,7 @@
         "Description": "[X] Luz sagrada — Cura 60 en área (radio 4)",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "eye_of_the_mountain.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -9394,7 +9493,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 4,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9426,6 +9524,7 @@
         "Description": "Basic ability of Frost Warden. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "ice_crystal.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9439,7 +9538,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9471,6 +9569,7 @@
         "Description": "Heavy tactical spell of Flame Archon. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_devil.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -9484,7 +9583,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9516,6 +9614,7 @@
         "Description": "Heavy tactical spell of Iron Warlord. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "infernal_warlord.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -9529,7 +9628,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9561,6 +9659,7 @@
         "Description": "[X] Rayo — Daño 80 en área (radio 2)",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "lightning_strike.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -9574,7 +9673,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9606,6 +9704,7 @@
         "Description": "Heavy tactical spell of Arcane Scholar. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "crystal_terrain.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -9619,7 +9718,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9651,6 +9749,7 @@
         "Description": "Tactical defense spell of Lightbringer Monk. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "magic_healing_light.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9664,7 +9763,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9696,6 +9794,7 @@
         "Description": "Basic ability of Nether Assassin. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "purple_magic_sword.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9709,7 +9808,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9741,6 +9839,7 @@
         "Description": "Basic ability of Crystal Weaver. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "blue_gemstone.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9754,7 +9853,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9786,6 +9884,7 @@
         "Description": "Basic ability of Flame Archon. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_mage.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9799,7 +9898,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9831,6 +9929,7 @@
         "Description": "Tactical defense spell of Dune Skirmisher. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "speed_faster.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9844,7 +9943,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9876,6 +9974,7 @@
         "Description": "Tactical defense spell of Sun Priest. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "golden_angel.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -9889,7 +9988,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -9921,6 +10019,7 @@
         "Description": "Basic ability of Lightbringer Monk. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_power_punch.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -9934,7 +10033,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -9966,6 +10064,7 @@
         "Description": "Heavy tactical spell of Crystal Weaver. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "magic_shield_3.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -9979,7 +10078,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10011,6 +10109,7 @@
         "Description": "Heavy tactical spell of Lightbringer Monk. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "ancient_pool.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10024,7 +10123,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10056,6 +10154,7 @@
         "Description": "Basic ability of Dune Skirmisher. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "ancient_orb.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10069,7 +10168,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10101,6 +10199,7 @@
         "Description": "Heavy tactical spell of Dune Skirmisher. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "viking_ship.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10114,7 +10213,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10146,6 +10244,7 @@
         "Description": "Heavy tactical spell of Blood Berserker. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "wizard_on_stone.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10159,7 +10258,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10191,6 +10289,7 @@
         "Description": "Basic ability of Shadow Strider. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "purple_lich_warrior.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10204,7 +10303,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10236,6 +10334,7 @@
         "Description": "Heavy tactical spell of Stone Guardian. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "blue_magic_hand.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10249,7 +10348,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10281,6 +10379,7 @@
         "Description": "Tactical defense spell of Nether Assassin. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "fire_ogre_1.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -10294,7 +10393,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -10326,6 +10424,7 @@
         "Description": "Basic ability of Vanguard Sentinel. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "sword_and_shield.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10339,7 +10438,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10371,6 +10469,7 @@
         "Description": "Heavy tactical spell of Nether Assassin. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "green_smoke_monster.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10384,7 +10483,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10416,6 +10514,7 @@
         "Description": "Basic ability of Sun Priest. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "volcanic_earthshot.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10429,7 +10528,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10461,6 +10559,7 @@
         "Description": "Tactical defense spell of Verdant Druid. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "red_rose_icon.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -10474,7 +10573,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -10506,6 +10604,7 @@
         "Description": "Heavy tactical spell of Shadow Weaver. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "gold_bag_11.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10519,7 +10618,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10551,6 +10649,7 @@
         "Description": "Tactical defense spell of Arcane Scholar. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "magic_shield_1.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -10564,7 +10663,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -10596,6 +10694,7 @@
         "Description": "Basic ability of Astral Paragon. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "meteor_strike.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10609,7 +10708,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10641,6 +10739,7 @@
         "Description": "Heavy tactical spell of Chrono Weaver. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "green_magic_portal.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10654,7 +10753,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10686,6 +10784,7 @@
         "Description": "Heavy tactical spell of Storm Caller. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "energy_core.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10699,7 +10798,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10731,6 +10829,7 @@
         "Description": "Basic ability of Verdant Druid. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "starfish_plant.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10744,7 +10843,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10776,6 +10874,7 @@
         "Description": "Basic ability of Chrono Weaver. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "electric_punch.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10789,7 +10888,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10821,6 +10919,7 @@
         "Description": "Heavy tactical spell of Verdant Druid. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "ice_gauntlet.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10834,7 +10933,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10866,6 +10964,7 @@
         "Description": "Heavy tactical spell of Coral Vanguard. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "blue_rock_golem.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -10879,7 +10978,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -10911,6 +11009,7 @@
         "Description": "Tactical defense spell of Shadow Weaver. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "demonic_warlord_2.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -10924,7 +11023,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -10956,6 +11054,7 @@
         "Description": "Basic ability of Coral Vanguard. Deals 45 damage to enemy target.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "ocean_wave.rtex",
         "ManaCost": 25,
         "CostGold": 0,
@@ -10969,7 +11068,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 2,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -11001,6 +11099,7 @@
         "Description": "Tactical defense spell of Tempest Chaser. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "death_knight.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -11014,7 +11113,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -11046,6 +11144,7 @@
         "Description": "Tactical defense spell of Storm Caller. Protects or boosts nearby allies.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "dark_hooded_enforcer.rtex",
         "ManaCost": 45,
         "CostGold": 0,
@@ -11059,7 +11158,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "heal",
@@ -11091,6 +11189,7 @@
         "Description": "Rerolls the item held by this unit or circle into another random item.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "magic_scroll_7.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11104,7 +11203,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 0,
         "GridY": 1,
@@ -11117,6 +11215,7 @@
         "Description": "Rerolls the elemental affinity to a different element.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "purple_magic_sphere.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11130,7 +11229,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 1,
         "GridY": 1,
@@ -11143,6 +11241,7 @@
         "Description": "Rerolls into a different available hero, preserving level, item, and element.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "skull_horned_wizard.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11156,7 +11255,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 2,
         "GridY": 1,
@@ -11169,6 +11267,7 @@
         "Description": "Rerolls the item, element, and hero type for this tile.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "recycle_symbol.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11182,7 +11281,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 3,
         "GridY": 1,
@@ -11195,6 +11293,7 @@
         "Description": "Target another friendly tile unit to exchange positions.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "orc_warriors.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11208,7 +11307,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 0,
         "GridY": 2,
@@ -11221,6 +11319,7 @@
         "Description": "Researches Critical Strike tech at the Blacksmith, granting +15% crit chance.",
         "Role": null,
         "AbilityType": "instant_spell",
+        "TargetType": "none",
         "IconPath": "golden_hammers.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11234,7 +11333,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 0,
-        "Preview": null,
         "Effects": null,
         "GridX": 0,
         "GridY": 0,
@@ -11247,6 +11345,7 @@
         "Description": "Low health enemies in the area may be executed, granting wood.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "green_mage.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11260,7 +11359,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3.5,
-        "Preview": null,
         "Effects": null,
         "GridX": -1,
         "GridY": -1,
@@ -11273,6 +11371,7 @@
         "Description": "Heals allied units in the area based on missing health.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "water_spell.rtex",
         "ManaCost": 0,
         "CostGold": 0,
@@ -11286,7 +11385,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 7,
-        "Preview": null,
         "Effects": null,
         "GridX": -1,
         "GridY": -1,
@@ -11299,6 +11397,7 @@
         "Description": "Heavy tactical spell of Crystal Weaver. Deals 90 damage in area.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "orbital_defense.rtex",
         "ManaCost": 70,
         "CostGold": 0,
@@ -11312,7 +11411,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 5,
-        "Preview": null,
         "Effects": [
           {
             "Kind": "damage",
@@ -11344,6 +11442,7 @@
         "Description": "A telegraphed shove thrown at any distance. Every rival still inside the circle when it lands is thrown far away; step out to dodge it.",
         "Role": null,
         "AbilityType": "target_spell",
+        "TargetType": "none",
         "IconPath": "fire_spear.rtex",
         "ManaCost": 14,
         "CostGold": 0,
@@ -11357,7 +11456,6 @@
         "PlacementTemplateId": null,
         "AutoCast": null,
         "AreaOfEffectRadius": 3.2,
-        "Preview": null,
         "Effects": null,
         "GridX": 0,
         "GridY": 1,
@@ -11375,6 +11473,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 22,
+        "DefeatMode": 0,
         "VisualEffect": "tide_crack_sheet.rtex",
         "AttackSound": "shadow_step_fade.raud",
         "ProjectileModelPath": "magic_staff_weapon_1.rmesh",
@@ -11470,6 +11569,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "light_shafts_holy_radiance.rtex",
         "AttackSound": "spear_thrust_wood.raud",
         "ProjectileModelPath": "crystal_mace_weapon_4.rmesh",
@@ -11565,6 +11665,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 16,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_arcane_wing.rtex",
         "AttackSound": "arcane_surge_swell.raud",
         "ProjectileModelPath": "gargoyle_arch.rmesh",
@@ -11660,6 +11761,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 20,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_venom_flick.rtex",
         "AttackSound": "blade_clash_huff.raud",
         "ProjectileModelPath": "mace_weapon_4.rmesh",
@@ -11755,6 +11857,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 26,
+        "DefeatMode": 0,
         "VisualEffect": "acid_burst_sheet.rtex",
         "AttackSound": "griffin.raud",
         "ProjectileModelPath": "rock_mace_weapon.rmesh",
@@ -11850,6 +11953,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 17,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_venom_flick.rtex",
         "AttackSound": "pike.raud",
         "ProjectileModelPath": "fantasy_weaponry.rmesh",
@@ -11945,6 +12049,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "dark_orb_sheet.rtex",
         "AttackSound": "warhammer_Damaged.raud",
         "ProjectileModelPath": "curved_dagger_blade.rmesh",
@@ -12040,6 +12145,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 15,
+        "DefeatMode": 0,
         "VisualEffect": "fire_spin_sheet.rtex",
         "AttackSound": "griffin_Aggro.raud",
         "ProjectileModelPath": "chinese_warrior_female.rmesh",
@@ -12135,6 +12241,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_arcane_wing.rtex",
         "AttackSound": "healing_glow_pulse.raud",
         "ProjectileModelPath": "frost_axe_weapon.rmesh",
@@ -12230,6 +12337,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 24,
+        "DefeatMode": 0,
         "VisualEffect": "solar_beam_sheet.rtex",
         "AttackSound": "notification_alert_low.raud",
         "ProjectileModelPath": "crystal_lance_spear.rmesh",
@@ -12325,6 +12433,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 22,
+        "DefeatMode": 0,
         "VisualEffect": "solar_beam_sheet.rtex",
         "AttackSound": "notification_alert_low.raud",
         "ProjectileModelPath": "crystal_lance_spear.rmesh",
@@ -12420,6 +12529,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_iron_shard.rtex",
         "AttackSound": "fireball.raud",
         "ProjectileModelPath": "banner_pole_1.rmesh",
@@ -12515,6 +12625,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "earth_spike_sheet.rtex",
         "AttackSound": "earthquake_shock_thud.raud",
         "ProjectileModelPath": "mace_weapon_4.rmesh",
@@ -12610,6 +12721,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 14,
+        "DefeatMode": 0,
         "VisualEffect": "shadow_grin_sheet.rtex",
         "AttackSound": "spirit_bind_moan.raud",
         "ProjectileModelPath": "crystal_bolt_projectile.rmesh",
@@ -12705,6 +12817,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 23,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_venom_flick.rtex",
         "AttackSound": "march_cadence_step.raud",
         "ProjectileModelPath": "arched_gateway.rmesh",
@@ -12800,6 +12913,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 19,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_arcane_wing.rtex",
         "AttackSound": "warchief_LastHit.raud",
         "ProjectileModelPath": "halberd_spear_weapon.rmesh",
@@ -12895,6 +13009,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 18,
+        "DefeatMode": 0,
         "VisualEffect": "crystal_lattice_quartz_flare.rtex",
         "AttackSound": "crystal_cave_shimmer.raud",
         "ProjectileModelPath": "crystal_shard_143.rmesh",
@@ -12990,6 +13105,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 16,
+        "DefeatMode": 0,
         "VisualEffect": "wind_whirl_sheet.rtex",
         "AttackSound": "archer_ready_shout.raud",
         "ProjectileModelPath": "crystal_staff_weapon_1.rmesh",
@@ -13085,6 +13201,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "particle_dynamics_spirit_wisp.rtex",
         "AttackSound": "spirit_bind_moan.raud",
         "ProjectileModelPath": "crystal_mace_weapon_1.rmesh",
@@ -13180,6 +13297,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 21,
+        "DefeatMode": 0,
         "VisualEffect": "void_orb_sheet.rtex",
         "AttackSound": "void_gate_ripple.raud",
         "ProjectileModelPath": "frost_axe_weapon.rmesh",
@@ -13275,6 +13393,7 @@
         "AttackType": "ranged",
         "DamageType": "physical",
         "ProjectileSpeed": 20,
+        "DefeatMode": 0,
         "VisualEffect": "stone_edge_sheet.rtex",
         "AttackSound": "cloak_Damaged.raud",
         "ProjectileModelPath": "armored_warrior_hero_2.rmesh",
@@ -13370,6 +13489,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_arcane_wing.rtex",
         "AttackSound": "click_confirm_heavy.raud",
         "ProjectileModelPath": "mace_weapon_3.rmesh",
@@ -13465,6 +13585,7 @@
         "AttackType": "melee",
         "DamageType": "physical",
         "ProjectileSpeed": 0,
+        "DefeatMode": 0,
         "VisualEffect": "weapon_fins_iron_shard.rtex",
         "AttackSound": "knight_Attack.raud",
         "ProjectileModelPath": "armored_knight_unit.rmesh",
@@ -14185,7 +14306,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14218,7 +14339,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14251,7 +14372,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14284,7 +14405,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14317,7 +14438,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14350,7 +14471,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14383,7 +14504,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14416,7 +14537,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14449,7 +14570,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14482,7 +14603,7 @@
         "GrantedUpgrades": null,
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14515,7 +14636,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14548,7 +14669,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14581,7 +14702,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14614,7 +14735,7 @@
         "GrantedUpgrades": null,
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14647,7 +14768,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14680,7 +14801,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14713,7 +14834,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14746,7 +14867,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14779,7 +14900,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14812,7 +14933,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14845,7 +14966,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14878,7 +14999,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14911,7 +15032,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14944,7 +15065,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -14977,7 +15098,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15010,7 +15131,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15043,7 +15164,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15076,7 +15197,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15109,7 +15230,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15142,7 +15263,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15175,7 +15296,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15208,7 +15329,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15241,7 +15362,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15274,7 +15395,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15307,7 +15428,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15340,7 +15461,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15373,7 +15494,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15406,7 +15527,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15439,7 +15560,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15472,7 +15593,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15505,7 +15626,7 @@
         "GrantedUpgrades": null,
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15538,7 +15659,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15571,7 +15692,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15604,7 +15725,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15637,7 +15758,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15670,7 +15791,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15703,7 +15824,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15736,7 +15857,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15769,7 +15890,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15802,7 +15923,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15835,7 +15956,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15868,7 +15989,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15901,7 +16022,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15934,7 +16055,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -15967,7 +16088,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -16000,7 +16121,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -16033,7 +16154,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       },
       {
@@ -16066,7 +16187,7 @@
         "GrantedUpgrades": [],
         "IsContainer": false,
         "ContainerSize": 0,
-        "Requirements": null,
+        "Requirements": "",
         "Attribution_ImportedFromMap": null
       }
     ],
@@ -16076,7 +16197,7 @@
       {
         "VfxId": "warlock/rampart_wall",
         "Name": "Slag Rampart",
-        "PrimitiveType": "Wall",
+        "PrimitiveType": "ProjectedVolumeCube",
         "ParticleConfig": null,
         "Stages": null,
         "BlendMode": "AlphaBlend",
@@ -18014,7 +18135,7 @@
     },
     "terrain/crystal_caverns_deep_sparkle": {
       "SwatchIndex": 48,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "crystal_caverns_deep_sparkle.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18210,7 +18331,7 @@
     },
     "terrain/deep_abyss_peat": {
       "SwatchIndex": 20,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "deep_abyss_peat.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18294,7 +18415,7 @@
     },
     "terrain/deep_trench_husk": {
       "SwatchIndex": 40,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "deep_trench_husk.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18406,7 +18527,7 @@
     },
     "terrain/floating_isles_drift_pave": {
       "SwatchIndex": 30,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "floating_isles_drift_pave.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18518,7 +18639,7 @@
     },
     "terrain/overgrown_ruin_cracked_paving": {
       "SwatchIndex": 19,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "overgrown_ruin_cracked_paving.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18602,7 +18723,7 @@
     },
     "terrain/overgrown_ruin_stone_shard": {
       "SwatchIndex": 34,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "overgrown_ruin_stone_shard.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18658,7 +18779,7 @@
     },
     "terrain/overgrown_ruins_cracked_stone": {
       "SwatchIndex": 36,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "overgrown_ruins_cracked_stone.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18770,7 +18891,7 @@
     },
     "terrain/petrified_forest_dusty_pathway": {
       "SwatchIndex": 28,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "petrified_forest_dusty_pathway.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18826,7 +18947,7 @@
     },
     "terrain/petrified_forest_gray_shale": {
       "SwatchIndex": 43,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "petrified_forest_gray_shale.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18854,7 +18975,7 @@
     },
     "terrain/petrified_forest_grey_stone": {
       "SwatchIndex": 23,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "petrified_forest_grey_stone.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -18938,7 +19059,7 @@
     },
     "terrain/sunken_reef_calcified_rock": {
       "SwatchIndex": 39,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "sunken_reef_calcified_rock.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -19078,7 +19199,7 @@
     },
     "terrain/sunken_ruins_reef_stone": {
       "SwatchIndex": 14,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "sunken_ruins_reef_stone.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -19134,7 +19255,7 @@
     },
     "terrain/tundra_wasteland_pale_shale": {
       "SwatchIndex": 37,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "tundra_wasteland_pale_shale.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -19330,7 +19451,7 @@
     },
     "terrain/bioluminescent_cave_aura_stone": {
       "SwatchIndex": 52,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "bioluminescent_cave_aura_stone.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -19386,7 +19507,7 @@
     },
     "terrain/overgrown_ruin_cracked_pavement": {
       "SwatchIndex": 54,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "overgrown_ruin_cracked_pavement.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,
@@ -19414,7 +19535,7 @@
     },
     "terrain/whispering_woods_grey_stone": {
       "SwatchIndex": 55,
-      "ScaleFactor": 0,
+      "ScaleFactor": 1,
       "TexturePath": "whispering_woods_grey_stone.rtex",
       "TextureSize": 0,
       "NoiseConfig": null,

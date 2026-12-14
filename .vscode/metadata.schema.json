@@ -30,6 +30,17 @@
       "description": "The workflow generation this map's data was authored against. A game reads maps of its own generation and upgrades older ones on a private copy, while a newer generation needs a newer game.",
       "x-realm-sensitive": true
     },
+    "Strings": {
+      "type": "object",
+      "title": "Strings",
+      "description": "Text the map writes once and shows in several places, keyed by the token that stands in for it. A description reads \"{{TOWER_WATCHTOWER}}\" and every template that shows that sentence carries the same token, so the wordings cannot drift apart. Keys are data and are not fixed by the model.",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
     "MapProperties": {
       "type": "object",
       "title": "MapProperties",
@@ -875,10 +886,15 @@
                 "title": "XpBounty",
                 "description": "Experience the killer's owner is awarded for destroying the unit."
               },
-              "ExperiencePerLevel": {
+              "XPRequiredFirstLevel": {
+                "type": "integer",
+                "title": "XPRequiredFirstLevel",
+                "description": "Experience points the unit needs to gain its first level. Zero means the unit never levels."
+              },
+              "XPRequiredIncreasePercentPerLevel": {
                 "type": "number",
-                "title": "ExperiencePerLevel",
-                "description": "Experience the unit needs to reach its next level, before any per-level growth is applied."
+                "title": "XPRequiredIncreasePercentPerLevel",
+                "description": "The percentage each level's experience requirement grows by over the level before it, so 25 raises it by a quarter each time."
               },
               "MaxLevel": {
                 "type": "integer",
@@ -1753,6 +1769,14 @@
                   "additionalProperties": false
                 }
               },
+              "WeaponSocket": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "WeaponSocket",
+                "description": "The socket this placeable fires its projectiles from, such as RightHand or Chest, or one of its own anchors by name. Left empty, projectiles leave a humanoid model from its right hand and any other model from its center."
+              },
               "DespawnShader": {
                 "type": [
                   "string",
@@ -2072,6 +2096,14 @@
                   "$ref": "#/properties/Templates/properties/Units/items/properties/PseudoSockets/items"
                 }
               },
+              "WeaponSocket": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "WeaponSocket",
+                "description": "The socket this placeable fires its projectiles from, such as RightHand or Chest, or one of its own anchors by name. Left empty, projectiles leave a humanoid model from its right hand and any other model from its center."
+              },
               "DespawnShader": {
                 "type": [
                   "string",
@@ -2312,6 +2344,14 @@
                   "$ref": "#/properties/Templates/properties/Units/items/properties/PseudoSockets/items"
                 }
               },
+              "WeaponSocket": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "WeaponSocket",
+                "description": "The socket this placeable fires its projectiles from, such as RightHand or Chest, or one of its own anchors by name. Left empty, projectiles leave a humanoid model from its right hand and any other model from its center."
+              },
               "DespawnShader": {
                 "type": [
                   "string",
@@ -2372,9 +2412,34 @@
                 "description": "How the ability is grouped when the command card decides what a hero's spells are for, such as damage, control or support."
               },
               "AbilityType": {
-                "type": "string",
                 "title": "AbilityType",
-                "description": "How the ability is aimed, such as at a point, at a unit or at no target at all."
+                "description": "How the ability is aimed, such as at a point, at a unit or at no target at all.",
+                "enum": [
+                  "target_spell",
+                  "instant_spell",
+                  "passive"
+                ],
+                "enumDescriptions": [
+                  "The player picks a point or a target on the board and the ability lands there, which is what a cross-hair is for.",
+                  "The ability fires from the caster the moment its card is pressed, so it never asks for a point or a target.",
+                  "The ability is part of the unit's kit without being castable: its card shows the icon and tooltip a player reads, and pressing it does nothing."
+                ]
+              },
+              "TargetType": {
+                "title": "TargetType",
+                "description": "Which units an aimed ability accepts as its target, which decides whether the unit under the cursor is marked as valid while the ability is armed.",
+                "enum": [
+                  "none",
+                  "ally",
+                  "enemy",
+                  "any"
+                ],
+                "enumDescriptions": [
+                  "The ability aims at open ground and accepts no unit, which is the default for a spell that lands where it is cast.",
+                  "The ability accepts a unit or building on the caster's own side, such as the tower a swap moves.",
+                  "The ability accepts a unit or building on the opposing side.",
+                  "The ability accepts any unit or building on the board, whichever side it is on."
+                ]
               },
               "IconPath": {
                 "type": [
@@ -2530,53 +2595,6 @@
                 "title": "AreaOfEffectRadius",
                 "description": "The radius around the point the ability is aimed at inside which it lands.",
                 "x-realm-unit": "m"
-              },
-              "Preview": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "title": "Preview",
-                "description": "What the client draws while this ability is aimed: its reach and the shape of its footprint. Presentation only, so the authority never reads it and no cast is accepted or refused because of it.",
-                "properties": {
-                  "Range": {
-                    "type": "number",
-                    "title": "Range",
-                    "description": "How far from the caster the client draws this ability's reach, in metres. Zero draws no reach ring.",
-                    "x-realm-unit": "m"
-                  },
-                  "Length": {
-                    "type": "number",
-                    "title": "Length",
-                    "description": "The length of a rectangular footprint, in metres. Zero draws the circular area the ability's effect radius already states.",
-                    "x-realm-unit": "m"
-                  },
-                  "Width": {
-                    "type": "number",
-                    "title": "Width",
-                    "description": "The width of a rectangular footprint, in metres, before it is turned.",
-                    "x-realm-unit": "m"
-                  },
-                  "YawDegrees": {
-                    "type": "number",
-                    "title": "YawDegrees",
-                    "description": "How far the footprint's own length is turned from the aim direction, in degrees. Ninety lies the length across the aim, which is how a wall stands.",
-                    "x-realm-unit": "°"
-                  },
-                  "MaxDistance": {
-                    "type": "number",
-                    "title": "MaxDistance",
-                    "description": "The furthest the footprint's centre may sit from the caster, in metres. Zero keeps it under the cursor.",
-                    "x-realm-unit": "m"
-                  },
-                  "MinDistance": {
-                    "type": "number",
-                    "title": "MinDistance",
-                    "description": "The closest the footprint's centre may sit to the caster, in metres. A cursor nearer than this draws no footprint, because the ability refuses to put anything there. Zero leaves no near limit.",
-                    "x-realm-unit": "m"
-                  }
-                },
-                "additionalProperties": false
               },
               "Effects": {
                 "type": [
@@ -2872,6 +2890,23 @@
                 "title": "ProjectileSpeed",
                 "description": "How fast the projectile travels. Zero hits its target immediately.",
                 "x-realm-unit": "m/s"
+              },
+              "DefeatMode": {
+                "type": "integer",
+                "title": "DefeatMode",
+                "description": "Homing follows the target and hits it wherever it stands on landing; SkillShot flies to the target's position at the moment of firing, so it hits only a unit still standing there.",
+                "minimum": 0,
+                "maximum": 1,
+                "x-realm-enum-labels": [
+                  {
+                    "value": 0,
+                    "label": "Homing"
+                  },
+                  {
+                    "value": 1,
+                    "label": "SkillShot"
+                  }
+                ]
               },
               "VisualEffect": {
                 "type": [
@@ -4182,10 +4217,6 @@
                   {
                     "value": 12,
                     "label": "ParticleSystem"
-                  },
-                  {
-                    "value": 13,
-                    "label": "Wall"
                   }
                 ]
               },
@@ -6427,10 +6458,6 @@
                         {
                           "value": 12,
                           "label": "ParticleSystem"
-                        },
-                        {
-                          "value": 13,
-                          "label": "Wall"
                         }
                       ]
                     },

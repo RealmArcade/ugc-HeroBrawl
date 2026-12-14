@@ -10,7 +10,6 @@ public partial class MapScript
     private void ConfigureHud()
     {
         _api.SetLeaderboardBoard(ScoresBoardId, "Warlock", true);
-        _api.SetLeaderboardVisible("Warlock", true);
         _api.ShowSummaryTable("Warlock - Arena Record", true);
         _api.SetSummaryTableHeaders(new[] { "Player", "Crowns", "Kills", "Damage", "Build" });
         _api.SetUnitBarVisibility(true, true, true);
