@@ -4,2115 +4,1216 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Realm.Ecs;
 using Realm.MapAPI;
 
-public enum Element
+public enum WarlockPhase
 {
-    Water,
-    Earth,
-    Fire
+    Forge,
+    Combat,
+    Resolution,
+    Finished
 }
 
-public enum TileKind
+public sealed class WallState
 {
-    Circle,
-    Hero
+    public Vector3 Center;
+    public float HalfLength;
+    public float HalfWidth;
+    public float FootprintHalfLength;
+    public float FootprintHalfWidth;
+    public float YawDegrees;
+    public float ExpiresAt;
+    public int Slot;
+    public int VfxHandle;
+    public int ObstacleHandle;
 }
 
-public record UpgradeDefinition(string TechId, string AbilityId);
-
-public record UpgradeResearchRule(string TechId, float CostGold, int MaxLevel);
-
-public class TileState
+public sealed class PendingEffect
 {
-    public TileKind Kind { get; set; }
-    public Element Element { get; set; }
-    public bool ElementAssigned { get; set; }
-    public int CircleLevel { get; set; } = 1;
-    public Vector3 AnchorPosition { get; set; }
-    public int PlayerIndex { get; set; }
-    public int LabelHandle { get; set; } = -1;
-    public Vector3 AssignedDestination { get; set; }
-    public bool RetargetedToCenter { get; set; }
+    public float At;
+    public int Slot = -1;
+    public WarlockPhase Phase = WarlockPhase.Combat;
+    public Action Action = static () => { };
 }
 
-public class TargetDummyState
+public sealed class WarlockPlayerState
 {
-    public string UnitTypeId { get; set; } = string.Empty;
-    public int Level { get; set; } = 1;
-    public int ItemIndex { get; set; }
-    public Element Element { get; set; } = Element.Fire;
+    public int Slot;
+    public UnitId Hero = UnitId.Invalid;
+    public Vector3 Forge;
+    public int Crowns;
+    public bool Ready;
+    public bool Eliminated;
+    public float Heat;
+    public int HeatBadgeShown = int.MinValue;
+    public float AppliedMaxHealth;
+    public float DamageDealt;
+    public int Kills;
+    public Vector3 LastSafe;
+    public float NextCollapseFeedbackAt;
+    public float NextRingWarningAt;
+    public bool OutsideRing;
+    public const int AbilityFamilyCount = 4;
+    public const int AbilityOptionCount = 5;
+    public const int PassiveCount = 5;
+    public readonly int[] AbilityLevel = new int[AbilityFamilyCount * AbilityOptionCount];
+    public readonly int[] AbilitySpent = new int[AbilityFamilyCount * AbilityOptionCount];
+    public readonly int[] AbilityLast = { -1, -1, -1, -1 };
+    public readonly bool[] PassiveOwned = new bool[PassiveCount];
+    public int PassiveGrantedRound;
+    public int RoundPassive = -1;
+    public readonly bool[] Items = new bool[8];
+    public readonly int[] ItemSpent = new int[8];
+    public float AnchorUntil;
+    public Vector3 AnchorPosition;
+    public bool AnchorActive;
+    public bool PhoenixUsed;
+    public bool LastEmberUsed;
+    public float LastEmberDrain;
+    public float NextArmorFlash;
+    public float VeilUntil;
+    public float ColossusUntil;
+    public float ShieldUntil;
+    public float ShieldAmount;
+    public float ShieldReflect;
+    public float StunUntil;
+    public float BeaconUntil;
+    public Vector3 Beacon;
+    public bool BeaconActive;
+    public int AnchorMark;
+    public int BeaconMark;
+    public bool VeilAura;
+    public bool PlateAura;
+    public float SlowUntil;
+    public float SlowPercent;
+    public float RootUntil;
+    public bool HasAbility(int slot, int option) => AbilityLevel[slot * AbilityOptionCount + option] > 0;
+
+    public bool HasPassive(int option) => PassiveOwned[option];
+
+    public int ItemCount
+    {
+        get
+        {
+            int count = 0;
+            for (int i = 0; i < Items.Length; i++)
+                if (Items[i]) count++;
+            return count;
+        }
+    }
 }
 
-public class PlayerState
+public partial class MapScript : IWasmModule
 {
-    public UnitId Builder { get; set; } = UnitId.Invalid;
-    public UnitId Altar { get; set; } = UnitId.Invalid;
-    public UnitId Blacksmith { get; set; } = UnitId.Invalid;
-    public List<string> Deck { get; } = new();
-    public List<string> Offers { get; } = new();
-    public List<Vector3> TilePositions { get; } = new();
-    public int DraftedCount { get; set; }
-    public int NextDraftSeconds { get; set; }
-    public Vector3 BasePosition { get; set; }
-    public Vector3 SpawnPosition { get; set; }
-    public int CountdownTextHandle { get; set; }
-    public float SpawnAtSeconds { get; set; }
-    public bool HasSpawnedThisRound { get; set; } = true;
-    public bool IsCountdownVisible { get; set; }
-    public Dictionary<int, List<UnitId>> SpawnedUnitsPerWave { get; } = new();
-    public Dictionary<string, Dictionary<int, float>> DamageDealtPerUnitTypePerWave { get; } = new();
-}
+    private const int FirstPlayerSlot = 1;
+    private const int LastPlayerSlot = 12;
+    private const int RoundsToPlay = 5;
+    private const int CrownsToWin = 3;
+    private const float ForgeSecondsFirst = 45f;
+    private const float ForgeSeconds = 45f;
+    private const float CombatSeconds = 90f;
+    private const float ResolutionSeconds = 4f;
+    private const float SuddenDeathStart = 70f;
+    private const float SuddenDeathInterval = 8f;
+    private const float VentInterval = 14f;
+    private const float VentTelegraphSeconds = 0.65f;
+    private const float VentImpactRadius = 6f;
+    private const float StartingGold = 380f;
+    private const float RoundGold = 220f;
+    private const float KillGold = 60f;
+    private const float CrownGold = 40f;
+    private const float HeatDecayPerSecond = 6f;
+    private const int MaxWallsPerPlayer = 3;
+    private const int MaxWallsGlobal = 12;
+    private const float ForgeCameraRadius = 30f;
+    private const float ForgeWarningThirty = 30f;
+    private const float ForgeWarningFifteen = 15f;
+    private const float ForgeWarningFive = 5f;
+    private const float CollapseStartSeconds = 18f;
+    private const float CollapseEndSeconds = 70f;
+    private const float CollapseWarningSeconds = 3f;
+    private const float CollapseFinalRadius = 24f;
+    private const float CollapseDamageFractionBase = 0.012f;
+    private const float CollapseDamageFractionGrowth = 0.030f;
+    private const float CollapseFeedbackSeconds = 1f;
+    private const float CollapseWarningRepeatSeconds = 3f;
+    private const float CollapseRingWidthMin = 0.35f;
+    private const float CollapseRingWidthMax = 0.9f;
+    private const int CollapseRayCount = 16;
+    private const float CollapseSampleStep = 0.5f;
+    private const float CollapseMaximumRadius = 60f;
+    private const float CollapseSafeMargin = 3f;
+    private const float CollapseTickSeconds = 0.5f;
+    private const float CollapseVisualSeconds = 1f;
+    private const string ScoresBoardId = "warlock_scores";
 
-public class MapScript : IWasmModule
-{
-    private const int RealPlayerSlotCount = 12;
-    private const int ProxyPlayerOffset = 12;
-    private const float SpawnOffset = 30f;
-    private const float TileOffset = 10f;
-    private const float BuilderOffset = -5f;
-    private const float BuildingOffset = -15f;
-    private const float TileSpacing = 6.5f;
-    private const float BuildingSpacing = 4f;
-    private const float SoulSiphonRadius = 3f;
-    private const float HealingWaveRadius = 6f;
-    private const int WaveIntervalSeconds = 45;
-    private const int WaveCountdownVisibleSeconds = 30;
-    private const int SpawnSlotCount = 12;
-    private const int TilesPerPlayer = 9;
-    private const int CountdownFontSize = 216;
-    private const int TileLabelFontSize = 36;
-    private const string AliveUnitsLeaderboardId = "alive_units";
-    private const string DamageLeaderboardId = "damage";
-    private const int ElementalAbilityCount = 3;
-    private const int ComputerResearchIntervalSeconds = 15;
-    private const float WaveArrivalRadius = 4f;
-    private const int TargetDummyMaxLevel = 9;
-    private const int TargetDummyRowLength = 10;
-    private const float TargetDummySpacing = 4.5f;
-    private const float TargetDummyRowOffset = 4f;
-    private const float TargetDummyRowHeight = 5f;
-    private const int TargetDummyHealthResetSeconds = 60;
-
-    private const string RerollItemAbilityId = "ability/reroll_item";
-    private const string RerollElementAbilityId = "ability/reroll_element";
-    private const string RerollHeroAbilityId = "ability/reroll_hero";
-    private const string RerollAllAbilityId = "ability/reroll_all";
-    private const string SwapTileUnitsAbilityId = "ability/swap_tile_units";
-    private const string UpgradeCriticalStrikeAbilityId = "ability/upgrade_critical_strike";
-
-    private const string DebugCycleLevelAbilityId = "ability/debug_cycle_level";
-    private const string DebugCycleItemAbilityId = "ability/debug_cycle_item";
-    private const string DebugCycleElementAbilityId = "ability/debug_cycle_element";
-    private const string TargetDummyCommand = "-targetDummy";
-    private const string UnlockTilesCommand = "-unlockTiles";
-
-    private const string SoulSiphonAbilityId = "ability/soul_siphon";
-    private const string HealingWaveAbilityId = "ability/healing_wave";
-    private const string AntiSnowballPoisonBuffId = "anti_snowball_poison";
-    private const string CriticalStrikeTechId = "upgrade/critical_strike";
-    private const string IronPlatingTechId = "upgrade/iron_plating";
-    private const string SwiftStrideTechId = "upgrade/swift_stride";
-
-    private static readonly Vector3 ArenaCenter = Vector3.Zero;
-
-    private static readonly Vector3 ColorWhite = Vector3.One;
-
-    private static readonly Dictionary<Element, Vector3> ElementColors = new()
-    {
-        [Element.Water] = new Vector3(0f, 0f, 1f),
-        [Element.Earth] = new Vector3(0f, 1f, 0f),
-        [Element.Fire] = new Vector3(1f, 0f, 0f)
-    };
-
-    private static readonly Element[] AllElements = Enum.GetValues<Element>();
-
-    private static readonly int[] FoodCapIncreaseMinutes = { 0, 1, 2, 3, 5, 8, 12, 17, 23 };
-
-    private static readonly string[] ItemPool =
-    {
-        ItemIds.TitanBelt,
-        ItemIds.SwiftnessBoots,
-        ItemIds.CowlOfTheWise,
-        ItemIds.IronClaws,
-        ItemIds.GauntletsOfPower,
-        ItemIds.CrystalPendant,
-        ItemIds.VitalityRing,
-        ItemIds.RingOfProtection,
-        ItemIds.TomeOfKnowledge
-    };
-
-    private static readonly string[] DraftableUnits =
-    {
-        UnitIds.ShadowStrider,
-        UnitIds.VanguardSentinel,
-        UnitIds.FlameArchon,
-        UnitIds.FrostWarden,
-        UnitIds.StormCaller,
-        UnitIds.VerdantDruid,
-        UnitIds.IronWarlord,
-        UnitIds.ArcaneScholar,
-        UnitIds.NetherAssassin,
-        UnitIds.SunPriest,
-        UnitIds.BloodBerserker,
-        UnitIds.StoneGuardian,
-        UnitIds.ChronoWeaver,
-        UnitIds.DuneSkirmisher,
-        UnitIds.CoralVanguard,
-        UnitIds.CrystalWeaver,
-        UnitIds.AstralParagon,
-        UnitIds.LightbringerMonk,
-        UnitIds.ShadowWeaver,
-        UnitIds.TempestChaser
-    };
-
-    private static readonly HashSet<string> DraftableUnitSet = new(DraftableUnits, StringComparer.OrdinalIgnoreCase);
-
-    private static readonly UpgradeDefinition[] DraftableUpgrades =
-    {
-        new(CriticalStrikeTechId, UpgradeCriticalStrikeAbilityId),
-        new(IronPlatingTechId, string.Empty),
-        new(SwiftStrideTechId, string.Empty)
-    };
-
-    private static readonly UpgradeResearchRule[] UpgradeResearchRules =
-    {
-        new(CriticalStrikeTechId, 80, 3),
-        new(IronPlatingTechId, 70, 2),
-        new(SwiftStrideTechId, 60, 3)
-    };
-
-    private readonly Dictionary<int, PlayerState> playerStates = new();
-    private readonly Dictionary<int, TileState> tileStatesByUnitId = new();
-    private readonly Dictionary<int, TileState> waveUnitStatesByUnitId = new();
-    private readonly List<(string PlayerName, string UnitTypeId, float Damage)> _damageLeaderboardEntries = new();
-    private readonly Dictionary<int, float> waveUnitSpawnTimes = new();
-    private readonly Dictionary<int, (int Player, string TemplateId)> _unitInfoCache = new();
-    private readonly Dictionary<int, List<UnitId>> targetDummiesByPlayer = new();
-    private readonly Dictionary<int, TargetDummyState> targetDummyStates = new();
-    private UnitId gaiaTargetBuilder = UnitId.Invalid;
-    private bool debugAbilitiesRegistered;
-    private int _tileUpdateTick;
+    private static readonly Vector3 White = Vector3.One;
+    private static readonly Vector3 FeedbackColor = new(1f, 0.92f, 0.78f);
+    private static readonly Vector3 CollapseColor = new(1f, 0.45f, 0.1f);
+    private static readonly Vector3 CollapseHotColor = new(1f, 0.12f, 0.05f);
+    private static readonly Vector3 HeatBadgeLow = new(1f, 0.85f, 0.2f);
+    private static readonly Vector3 HeatBadgeHigh = new(1f, 0.18f, 0.08f);
 
     private IGameAPI _api = null!;
-    private int waveNumber;
-    private float roundClockSeconds;
-    private readonly List<float> spawnOffsetSlots = new();
-    private readonly List<int> spawnSlotOrder = new();
-    private readonly List<int> roundTargetSlotOrder = new();
-    private int gameSecondsElapsed;
-    private int foodCap;
-    private int nextFoodCapIncreaseSeconds;
+    private WarlockPhase _phase = WarlockPhase.Forge;
+    private int _round;
+    private float _matchSeconds;
+    private float _forgeClock;
+    private float _combatClock;
+    private float _resolutionClock;
+    private float _nextVentAt;
+    private Vector3 _pendingVent;
+    private float _pendingVentAt;
+    private bool _ventPending;
+    private float _nextSuddenDeathAt;
+    private bool _suddenDeath;
+    private bool _finished;
+    private int _bannerHandle = -1;
+    private float _hudClock;
+    private float _statsClock;
+    private float _botClock;
+    private float _collapseStartRadius = CollapseFinalRadius;
+    private float _collapseRadius = CollapseFinalRadius;
+    private bool _collapseAnnounced;
+    private bool _collapseWarned;
+    private float _nextCollapseTickAt;
+    private float _nextCollapseVisualAt;
+    private int _forgeWarningMask;
+
+    private readonly Dictionary<int, UnitId[]> _booths = new();
+    private readonly Dictionary<int, int[]> _boothLabels = new();
+    private readonly Dictionary<int, WarlockPlayerState> _playerStates = new();
+    private readonly Dictionary<int, int> _heroSlots = new();
+    private readonly List<WallState> _walls = new();
+    private readonly List<JoltedBody> _joltedBodies = new();
+    private readonly List<int> _joltedThisSweep = new();
+    private readonly List<PendingEffect> _pending = new();
+
+    private WarlockPlayerState? StateOf(int slot) =>
+        _playerStates.TryGetValue(slot, out WarlockPlayerState? state) ? state : null;
+
+    private WarlockPlayerState? StateOfUnit(int unitId) =>
+        _heroSlots.TryGetValue(unitId, out int slot) ? StateOf(slot) : null;
 
     public void Initialize(IGameAPI gameApi)
     {
         _api = gameApi;
-
         _api.DisableShroud();
 
-        ConfigureDraftChoicesOnTiles();
+        InitializeTerrain();
+        RegisterAbilities();
         InitializePlayers();
-
-        while (foodCap < FoodCapIncreaseMinutes.Length && gameSecondsElapsed >= nextFoodCapIncreaseSeconds)
-            IncreaseFoodCap();
+        ConfigureHud();
 
         _api.OnUnitDied += HandleUnitDied;
         _api.OnUnitDamaged += HandleUnitDamaged;
         _api.OnSpellCast += HandleSpellCast;
-        _api.OnConstructionFinished += HandleConstructionFinished;
         _api.OnPlayerChatMessage += HandleChatMessage;
         _api.OnPlayerLeft += HandlePlayerLeft;
 
-        _api.ShowSummaryTable("Chaos Arena - Combat Statistics", true);
-        _api.SetSummaryTableHeaders("Player", "Kills", "Top Average Damage (Unit / Waves)");
+        StartForge(1);
 
-        for (int slotIndex = 0; slotIndex < SpawnSlotCount; slotIndex++)
-        {
-            spawnOffsetSlots.Add(slotIndex * (float)WaveIntervalSeconds / SpawnSlotCount);
-            spawnSlotOrder.Add(slotIndex);
-        }
-
-        for (int playerIndex = 1; playerIndex <= RealPlayerSlotCount; playerIndex++)
-            roundTargetSlotOrder.Add(playerIndex);
-
-        _api.ScheduleRepeatingTimer(1f, HandleSpawnTimerTick);
-        _api.ScheduleRepeatingTimer(1f, HandleGameTimerTick);
-        _api.ScheduleRepeatingTimer(5f, GrantWoodPassive);
-        _api.ScheduleRepeatingTimer(15f, ApplyNegativeHealthRegen);
-        _api.ScheduleRepeatingTimer(60f, GrantPassiveExperience);
-        _api.ScheduleRepeatingTimer(5f, UpdateSummaryTable);
-        _api.ScheduleTimer(0f, UpdateSummaryTable);
-        _api.ScheduleRepeatingTimer(5f, UpdateLeaderboards);
-        _api.ScheduleTimer(0f, UpdateLeaderboards);
-        _api.ScheduleRepeatingTimer(TargetDummyHealthResetSeconds, RestoreGaiaTargetBuilderHealth);
+        _api.BroadcastMessage("Warlock: five rounds, three crowns. The lava ring closes each round and a Slag Rampart raises a wall you can walk around. Five labelled pedestals stand around your forge: buy your kit from them, then knock your rivals into the lava. A random passive is handed to every warlock each round.");
     }
 
     public void Update(IGameAPI api, float delta)
     {
-        if (tileStatesByUnitId.Count == 0) return;
+        _api = api;
+        _matchSeconds += delta;
+        ProcessPending();
+        ProcessWalls();
+        ProcessUnfreeze();
+        TickPendingCasts();
 
-        int targetSlice = _tileUpdateTick++ % 30;
-        int i = 0;
-        foreach (KeyValuePair<int, TileState> entry in tileStatesByUnitId)
+        if (_phase == WarlockPhase.Forge)
         {
-            if (entry.Value.Kind != TileKind.Hero) continue;
-
-            if ((i++ % 30) == targetSlice)
+            _forgeClock -= delta;
+            CheckForgeWarnings();
+            TickBots(delta);
+            if (_forgeClock <= 0f || AllReady())
             {
-                UnitId unit = (UnitId)entry.Key;
-                if (Vector3.DistanceSquared(unit.Position, entry.Value.AnchorPosition) > 0.04f)
-                {
-                    unit.Teleport(entry.Value.AnchorPosition);
-                    unit.HoldPosition();
-                }
+                ReconcileShop();
+                StartCombat();
             }
         }
-    }
-
-    private static bool IsDraftableUnit(string unitId) =>
-        DraftableUnitSet.Contains(unitId)
-        || (unitId.StartsWith("unit/", StringComparison.OrdinalIgnoreCase) && DraftableUnitSet.Contains(unitId))
-        || (!unitId.StartsWith("unit/", StringComparison.OrdinalIgnoreCase) && DraftableUnitSet.Contains($"unit/{unitId}"));
-
-    private static bool IsRealPlayerSlot(int playerIndex) =>
-        playerIndex >= 1 && playerIndex <= RealPlayerSlotCount;
-
-    private static bool IsProxyPlayerSlot(int playerIndex) =>
-        playerIndex > ProxyPlayerOffset && playerIndex <= ProxyPlayerOffset + RealPlayerSlotCount;
-
-    private static int ResolveRealPlayerIndex(int playerIndex) =>
-        IsProxyPlayerSlot(playerIndex) ? playerIndex - ProxyPlayerOffset : playerIndex;
-
-    private static int GetNextDraftUnlockTimestamp(int draftedCount) =>
-        draftedCount < FoodCapIncreaseMinutes.Length
-            ? FoodCapIncreaseMinutes[draftedCount] * 60
-            : int.MaxValue;
-
-    private static Vector3 ToCoordinatePosition(Vector3 position, Vector3 offset) =>
-        new(position.X + offset.X, position.Y, position.Z + offset.Z);
-
-    private static string GetCircleUnitTypeId(Element element) => element switch
-    {
-        Element.Water => BuildingIds.WaterElement,
-        Element.Fire => BuildingIds.FireElement,
-        _ => BuildingIds.EarthElement
-    };
-
-    private void ResetPlayerSelection(int playerIndex)
-    {
-        if (_api.GetPlayer(playerIndex).IsComputer)
-            return;
-
-        if (playerStates.TryGetValue(playerIndex, out PlayerState? playerState)
-            && playerState.Builder.IsValid
-            && !playerState.Builder.IsDead)
+        else if (_phase == WarlockPhase.Combat)
         {
-            _api.GetPlayer(playerIndex).SelectUnit(playerState.Builder);
+            _combatClock += delta;
+            TickCombat(delta);
         }
-    }
-
-    private void SelectUnitForPlayer(int playerIndex, UnitId unit)
-    {
-        if (_api.GetPlayer(playerIndex).IsComputer)
-            return;
-
-        if (unit.IsValid && !unit.IsDead)
-            _api.GetPlayer(playerIndex).SelectUnit(unit);
-    }
-
-    private void ConfigureDraftChoicesOnTiles()
-    {
-        foreach (string unitTypeId in DraftableUnits)
+        else if (_phase == WarlockPhase.Resolution)
         {
-            foreach (string abilityId in _api.GetUnitTypeAbilities(unitTypeId))
-            {
-                _api.AddUnitTypeAbility(BuildingIds.EarthElement, abilityId);
-                _api.AddUnitTypeAbility(BuildingIds.FireElement, abilityId);
-                _api.AddUnitTypeAbility(BuildingIds.WaterElement, abilityId);
-            }
+            _resolutionClock -= delta;
+            if (_resolutionClock <= 0f)
+                AdvanceRound();
         }
+
+        TickState(delta);
     }
 
-    private void InitializeSinglePlayer(int playerIndex, bool updateAlliances = true)
+    private bool AllReady()
     {
-        if (playerStates.ContainsKey(playerIndex)) return;
-
-        int proxyPlayerIndex = playerIndex + ProxyPlayerOffset;
-        PlayerId proxyPlayer = _api.GetPlayer(proxyPlayerIndex);
-        proxyPlayer.SetActive(true);
-        proxyPlayer.IsComputer = true;
-
-        var playerState = new PlayerState();
-        playerStates[playerIndex] = playerState;
-        playerState.BasePosition = GetPlayerBasePosition(playerIndex);
-        playerState.SpawnPosition = GetPlayerOffset(playerState.BasePosition, SpawnOffset);
-        playerState.CountdownTextHandle = _api.CreateStaticText(
-            string.Empty,
-            playerState.SpawnPosition,
-            ColorWhite,
-            CountdownFontSize);
-        _api.SetStaticTextVisible(playerState.CountdownTextHandle, false);
-
-        InitializePlayerTiles(playerIndex);
-        InitializePlayerBase(playerIndex);
-        InitializePlayerDeck(playerIndex);
-
-        if (updateAlliances)
-            InitializePlayerAlliances(playerStates.Keys.ToList());
+        bool any = false;
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated) continue;
+            any = true;
+            if (!state.Ready) return false;
+        }
+        return any;
     }
 
     private void InitializePlayers()
     {
-        List<int> activePlayerIndices = _api.GetActivePlayerIndices().Where(IsRealPlayerSlot).ToList();
-
-        foreach (int playerIndex in activePlayerIndices)
+        foreach (int slot in _api.GetActivePlayerIndices())
         {
-            InitializeSinglePlayer(playerIndex, false);
-        }
+            if (slot < FirstPlayerSlot || slot > LastPlayerSlot) continue;
 
-        InitializePlayerAlliances(playerStates.Keys.ToList());
+            WarlockPlayerState state = new()
+            {
+                Slot = slot,
+                Forge = _forgeCenters[slot]
+            };
+            _playerStates[slot] = state;
+            _api.SetPlayerGold(slot, 0f);
+            _api.SetPlayerWood(slot, 0f);
+            _api.SetPlayerStone(slot, 0f);
+            _api.SetPlayerMaxPopulation(slot, 1);
+            _api.SetPlayerTeam(slot, slot);
+            SpawnHero(state);
+        }
     }
 
-    private void HandleChatMessage(string message, int senderPlayerIndex)
+    private void SpawnHero(WarlockPlayerState state)
     {
-        if (string.IsNullOrWhiteSpace(message)) return;
-        string trimmed = message.Trim();
+        if (!SpawnHeroAt(state, state.Forge).IsValid)
+            Fail($"Warlock: could not spawn the hero for slot {state.Slot} at its forge.");
+    }
 
-        if (trimmed.StartsWith("-kick", StringComparison.OrdinalIgnoreCase))
+    private UnitId SpawnHeroAt(WarlockPlayerState state, Vector3 position)
+    {
+        UnitId hero = _api.GetPlayer(state.Slot).SpawnUnit(UnitIds.ArcaneScholar, position, false, true);
+        if (!hero.IsValid) return UnitId.Invalid;
+
+        state.Hero = hero;
+        state.AppliedMaxHealth = 0f;
+        state.HeatBadgeShown = int.MinValue;
+        state.LastSafe = position;
+        _heroSlots[hero.UniqueId] = state.Slot;
+
+        _api.SetUnitName(hero, $"{_api.GetPlayerName(state.Slot)} the Warlock");
+        _api.SetUnitInvulnerable(hero, false);
+        _api.EnableUnitAutoCombat(hero, true);
+        _api.SetUnitBarVisibility(true, true, true);
+        _api.SetUnitFacing(hero, _arenaCenter);
+        ApplyAbilityLoadout(state);
+        for (int index = 0; index < ItemIdsInOrder.Length; index++)
+            if (state.Items[index]) hero.AddItem(ItemIdsInOrder[index], 1);
+        ApplyHeroStats(state.Slot, true);
+        _api.SetUnitMana(hero, hero.MaxMana);
+        return hero;
+    }
+
+    private void RespawnHero(WarlockPlayerState state)
+    {
+        state.VeilAura = false;
+        state.PlateAura = false;
+
+        if (state.Hero.IsValid && !state.Hero.IsDead)
         {
-            var parts = trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length > 1 && int.TryParse(parts[1], out int targetSlot))
+            _api.AttachPersistentAura(state.Hero, "none");
+            _api.TeleportUnit(state.Hero, state.Forge);
+            _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
+            _api.SetUnitMana(state.Hero, state.Hero.MaxMana);
+            return;
+        }
+
+        SpawnHero(state);
+    }
+
+    private void StartForge(int round)
+    {
+        _round = round;
+        _phase = WarlockPhase.Forge;
+        _forgeClock = round == 1 ? ForgeSecondsFirst : ForgeSeconds;
+        _combatClock = 0f;
+        _suddenDeath = false;
+        _nextSuddenDeathAt = 0f;
+        _forgeWarningMask = 0;
+        _collapseRadius = _collapseStartRadius;
+        _collapseAnnounced = false;
+        _collapseWarned = false;
+        _nextCollapseTickAt = 0f;
+        _nextCollapseVisualAt = 0f;
+        _api.StartCountdownTimer(_forgeClock, "BUY PHASE");
+
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            state.Ready = false;
+            state.Eliminated = false;
+            state.Heat = 0f;
+            state.DamageDealt = 0f;
+            state.NextCollapseFeedbackAt = 0f;
+            state.NextRingWarningAt = 0f;
+            state.OutsideRing = false;
+            ClearAnchorMark(state);
+            ClearBeaconMark(state);
+            state.AnchorActive = false;
+            state.BeaconActive = false;
+            state.VeilUntil = 0f;
+            state.ColossusUntil = 0f;
+            state.ShieldUntil = 0f;
+            state.VeilAura = false;
+            state.PlateAura = false;
+            state.ShieldAmount = 0f;
+            state.ShieldReflect = 0f;
+            state.StunUntil = 0f;
+            state.SlowUntil = 0f;
+            state.SlowPercent = 0f;
+            state.RootUntil = 0f;
+            state.PhoenixUsed = false;
+            state.LastEmberUsed = false;
+            state.LastEmberDrain = 0f;
+            GrantRoundPassive(state, round);
+            AddGold(state, (int)(round == 1 ? StartingGold : RoundGold + state.Crowns * CrownGold));
+
+            RespawnHero(state);
+            state.LastSafe = state.Forge;
+            _api.SetUnitInvulnerable(state.Hero, false);
+            _api.SetUnitCommandsFrozen(state.Hero, false);
+            ApplyHeroStats(state.Slot, true);
+            ApplyAbilityLoadout(state);
+
+            _api.SetPlayerCameraBounds(
+                state.Slot,
+                state.Forge.X - ForgeCameraRadius,
+                state.Forge.Z - ForgeCameraRadius,
+                state.Forge.X + ForgeCameraRadius,
+                state.Forge.Z + ForgeCameraRadius);
+            _api.PanPlayerCameraTo(state.Slot, state.Forge, 0f);
+            _api.SetPlayerHudElementVisible(state.Slot, HudElement.Leaderboard, true);
+            _api.SendMessageToPlayer(state.Slot, $"Forge {round}/{RoundsToPlay}: five pedestals stand around your forge - Q, W, E and R for abilities and the crystal ITEMS pedestal. Select one to read what it sells and buy there; -buy q1, -item 4, -up q, -sell q and -ready also work. One passive is handed to you at random each round and stays with you. An ability costs {AbilityCosts[SlotQ]} gold in Q, {AbilityCosts[SlotW]} in W, {AbilityCosts[SlotE]} in E and {AbilityCosts[SlotR]} in R, and a level costs the same again. The forge closes in {_forgeClock:0} seconds.");
+        }
+
+        Broadcast($"Forge {round}/{RoundsToPlay}: buy your kit. The forge closes in {_forgeClock:0} seconds.");
+        RefreshHud(true);
+    }
+
+    private void StartCombat()
+    {
+        if (_phase != WarlockPhase.Forge) return;
+
+        _phase = WarlockPhase.Combat;
+        _combatClock = 0f;
+        _nextVentAt = _matchSeconds + 8f;
+        _collapseRadius = _collapseStartRadius;
+        _collapseAnnounced = false;
+        _collapseWarned = false;
+        _nextCollapseTickAt = 0f;
+        _nextCollapseVisualAt = 0f;
+        _api.StopCountdownTimer();
+        _ventPending = false;
+        _nextSuddenDeathAt = SuddenDeathStart;
+        _suddenDeath = false;
+
+        List<WarlockPlayerState> participants = _playerStates.Values
+            .Where(state => !state.Eliminated)
+            .OrderBy(state => state.Slot)
+            .ToList();
+
+        for (int index = 0; index < participants.Count; index++)
+        {
+            WarlockPlayerState state = participants[index];
+            if (!state.Hero.IsValid || state.Hero.IsDead) RespawnHero(state);
+
+            Vector3 position = FindArenaSpawn(index, participants.Count);
+            _api.TeleportUnit(state.Hero, position);
+            _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
+            _api.SetUnitMana(state.Hero, state.Hero.MaxMana);
+            _api.SetUnitInvulnerable(state.Hero, false);
+            _api.SetUnitCommandsFrozen(state.Hero, false);
+            _api.SetUnitFacing(state.Hero, _arenaCenter);
+            _api.SetPlayerCameraBounds(state.Slot, _arenaCoordinate);
+            _api.PanPlayerCameraTo(state.Slot, _arenaCenter, 0f);
+            state.LastSafe = position;
+            ApplyHeroStats(state.Slot, true);
+            ApplyAbilityLoadout(state);
+            SendCombatStartMessage(state);
+        }
+
+        Broadcast("The forge closes.");
+        Broadcast($"Round {_round}: combat. Sudden death at {SuddenDeathStart:0}s.");
+        RefreshHud(true);
+    }
+
+    private void TickCombat(float delta)
+    {
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated) continue;
+            if (!state.Hero.IsValid || state.Hero.IsDead) continue;
+
+            state.Heat = MathF.Max(0f, state.Heat - HeatDecayPerSecond * delta);
+
+            if (IsOverLava(state.Hero.Position) || !InsideArena(state.Hero.Position))
             {
-                if (IsRealPlayerSlot(targetSlot))
-                {
-                    _api.KickPlayer(targetSlot, "Kicked by host");
-                    CleanupPlayer(targetSlot);
-                    _api.BroadcastMessage($"Player {targetSlot} was kicked.");
-                }
+                HandleRingOut(state);
+                continue;
+            }
+        }
+
+        TickBotCombat(delta);
+
+        if (_ventPending && _matchSeconds >= _pendingVentAt)
+        {
+            _ventPending = false;
+            EruptVent(_pendingVent);
+        }
+
+        if (_matchSeconds >= _nextVentAt)
+        {
+            _nextVentAt = _matchSeconds + VentInterval;
+            TelegraphVent();
+        }
+
+        if (!_suddenDeath && _combatClock >= SuddenDeathStart)
+        {
+            _suddenDeath = true;
+            _nextSuddenDeathAt = _combatClock;
+            Broadcast("Sudden death: the arena burns anyone still standing.");
+        }
+
+        if (_suddenDeath && _combatClock >= _nextSuddenDeathAt)
+        {
+            _nextSuddenDeathAt = _combatClock + SuddenDeathInterval;
+            ApplySuddenDeath();
+        }
+
+        TickCollapse();
+
+        List<WarlockPlayerState> alive = _playerStates.Values
+            .Where(state => !state.Eliminated)
+            .ToList();
+
+        if (alive.Count <= 1 || _combatClock >= CombatSeconds)
+            EndRound(alive);
+    }
+
+    private void CheckForgeWarnings()
+    {
+        if (_forgeWarningMask >= 3 || _forgeClock > ForgeWarningThirty) return;
+
+        int threshold = _forgeClock <= ForgeWarningFive ? 3 : _forgeClock <= ForgeWarningFifteen ? 2 : 1;
+        if (threshold <= _forgeWarningMask) return;
+        _forgeWarningMask = threshold;
+
+        string message = threshold switch
+        {
+            3 => "5 seconds left to buy.",
+            2 => "15 seconds left to buy.",
+            _ => "30 seconds left to buy."
+        };
+
+        Broadcast(message);
+
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead) continue;
+            _api.CreateFloatingText(message, state.Hero.Position + new Vector3(0f, 2.6f, 0f), FeedbackColor, 2f);
+        }
+    }
+
+    private void TickCollapse()
+    {
+        if (_combatClock < CollapseStartSeconds)
+        {
+            WarnCollapse();
+            return;
+        }
+
+        float progress = Math.Clamp(
+            (_combatClock - CollapseStartSeconds) / (CollapseEndSeconds - CollapseStartSeconds), 0f, 1f);
+        _collapseRadius = _collapseStartRadius + (CollapseFinalRadius - _collapseStartRadius) * progress;
+
+        if (!_collapseAnnounced)
+        {
+            _collapseAnnounced = true;
+            Broadcast("The ring is closing. Outside it burns.");
+            _api.SpawnExpandingGroundRing(_arenaCenter, _collapseStartRadius, 12f, 1.4f, CollapseColor);
+        }
+
+        if (_matchSeconds >= _nextCollapseVisualAt)
+        {
+            _nextCollapseVisualAt = _matchSeconds + CollapseVisualSeconds;
+            DrawCollapseRing(progress);
+        }
+
+        if (_matchSeconds < _nextCollapseTickAt) return;
+        _nextCollapseTickAt = _matchSeconds + CollapseTickSeconds;
+
+        float fraction = CollapseDamageFractionBase + CollapseDamageFractionGrowth * progress;
+        float damageScale = 1f + 0.1f * (_round - 1);
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead)
+            {
+                state.OutsideRing = false;
+                continue;
+            }
+
+            Vector3 offset = state.Hero.Position - _arenaCenter;
+            offset.Y = 0f;
+            if (offset.Length() <= _collapseRadius)
+            {
+                state.OutsideRing = false;
+                continue;
+            }
+
+            float damage = state.Hero.MaxHealth * fraction * damageScale;
+            _api.DealTypedDamage(state.Hero, state.Hero, damage, "magic");
+            _api.ShakePlayerCamera(state.Slot, 0.15f, 0.2f);
+
+            if (!state.OutsideRing || _matchSeconds >= state.NextRingWarningAt)
+            {
+                state.OutsideRing = true;
+                state.NextRingWarningAt = _matchSeconds + CollapseWarningRepeatSeconds;
+                _api.PlayPlayerWarningSound(state.Slot);
+            }
+
+            if (_matchSeconds < state.NextCollapseFeedbackAt) continue;
+            state.NextCollapseFeedbackAt = _matchSeconds + CollapseFeedbackSeconds;
+            _api.CreateFloatingText($"-{damage:0}", state.Hero.Position, CollapseHotColor, 1f);
+        }
+    }
+
+    private void WarnCollapse()
+    {
+        if (_collapseWarned) return;
+        if (_combatClock < CollapseStartSeconds - CollapseWarningSeconds) return;
+
+        _collapseWarned = true;
+        Broadcast($"The ring closes in {CollapseWarningSeconds:0} seconds.");
+
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead) continue;
+            _api.PlayPlayerWarningSound(state.Slot);
+            _api.CreateFloatingText("Ring closes in 3s", state.Hero.Position, CollapseColor, 1.5f);
+        }
+    }
+
+    private void DrawCollapseRing(float progress)
+    {
+        float width = CollapseRingWidthMin + (CollapseRingWidthMax - CollapseRingWidthMin) * progress;
+        Vector3 color = Vector3.Lerp(CollapseColor, CollapseHotColor, progress);
+
+        for (int index = 0; index < CollapseRayCount; index++)
+        {
+            float startAngle = MathF.Tau * index / CollapseRayCount;
+            float endAngle = MathF.Tau * (index + 1) / CollapseRayCount;
+            Vector2 start = new(
+                _arenaCenter.X + MathF.Cos(startAngle) * _collapseRadius,
+                _arenaCenter.Z + MathF.Sin(startAngle) * _collapseRadius);
+            Vector2 end = new(
+                _arenaCenter.X + MathF.Cos(endAngle) * _collapseRadius,
+                _arenaCenter.Z + MathF.Sin(endAngle) * _collapseRadius);
+            _api.DrawLineOnTerrain(start, end, color, 1.2f, width);
+        }
+    }
+
+    private bool IsInsideCollapse(Vector3 position)
+    {
+        if (IsOverLava(position) || !InsideArena(position)) return false;
+
+        Vector3 offset = position - _arenaCenter;
+        offset.Y = 0f;
+        return offset.Length() <= _collapseRadius - CollapseSafeMargin;
+    }
+
+    private float _lastSafeUpdate;
+
+    private void EndRound(List<WarlockPlayerState> alive)
+    {
+        if (_phase != WarlockPhase.Combat) return;
+
+        _phase = WarlockPhase.Resolution;
+        _resolutionClock = ResolutionSeconds;
+        RestoreAllWalls();
+        ClearPending();
+        ClearHeroAuras();
+
+        WarlockPlayerState? winner = null;
+        if (alive.Count == 1)
+            winner = alive[0];
+        else if (alive.Count > 1)
+            winner = alive.OrderByDescending(state => state.DamageDealt).FirstOrDefault();
+
+        if (winner != null)
+        {
+            winner.Crowns++;
+            Broadcast($"Round {_round}: {_api.GetPlayerName(winner.Slot)} takes the crown ({winner.Crowns}/{CrownsToWin}).");
+            _api.SetUnitOverheadBadge(winner.Hero, winner.Crowns, new Vector3(1f, 0.85f, 0.2f));
+        }
+        else
+        {
+            Broadcast($"Round {_round}: no one survives. No crown.");
+        }
+
+        if (winner != null && winner.Crowns >= CrownsToWin)
+        {
+            FinishMatch(winner);
+            return;
+        }
+
+        if (_round >= RoundsToPlay)
+        {
+            WarlockPlayerState? champion = _playerStates.Values
+                .OrderByDescending(state => state.Crowns)
+                .ThenByDescending(state => state.DamageDealt)
+                .FirstOrDefault();
+            FinishMatch(champion);
+        }
+
+        RefreshHud(true);
+    }
+
+    private void AdvanceRound()
+    {
+        if (_finished) return;
+        StartForge(_round + 1);
+    }
+
+    private void FinishMatch(WarlockPlayerState? winner)
+    {
+        _finished = true;
+        _phase = WarlockPhase.Finished;
+        _api.StopCountdownTimer();
+        RestoreAllWalls();
+        ClearPending();
+
+        if (winner != null)
+        {
+            foreach (WarlockPlayerState state in _playerStates.Values)
+            {
+                if (state.Slot == winner.Slot)
+                    _api.TriggerPlayerVictory(state.Slot);
                 else
-                {
-                    _api.BroadcastMessage($"Invalid slot {targetSlot}. Must be 1-{RealPlayerSlotCount}.");
-                }
+                    _api.TriggerPlayerDefeat(state.Slot, "Another warlock claimed the arena.");
             }
-            else
+
+            Broadcast($"{_api.GetPlayerName(winner.Slot)} wins Warlock with {winner.Crowns} crown(s).");
+        }
+
+        RefreshHud(true);
+    }
+
+    private void HandleRingOut(WarlockPlayerState state)
+    {
+        if (state.AnchorActive && _matchSeconds <= state.AnchorUntil)
+        {
+            state.AnchorActive = false;
+            ClearAnchorMark(state);
+            Vector3 anchorLanding = StepOutOfWalls(state.AnchorPosition);
+            _api.TeleportUnit(state.Hero, anchorLanding);
+            _api.HealUnit(state.Hero, state.Hero.MaxHealth * 0.1f);
+            _api.CreateFloatingText("Grave Anchor", anchorLanding + new Vector3(0f, 2.4f, 0f), HealColor, 1.2f);
+            _api.SendMessageToPlayer(state.Slot, "Grave Anchor pulls you back from the lava.");
+            return;
+        }
+
+        if (state.Items[ItemPhoenixEmber] && !state.PhoenixUsed)
+        {
+            state.PhoenixUsed = true;
+            Vector3 phoenixLanding = StepOutOfWalls(state.LastSafe);
+            _api.TeleportUnit(state.Hero, phoenixLanding);
+            _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth * 0.3f);
+            _api.SetUnitInvulnerable(state.Hero, false);
+            _api.CreateFloatingText("Phoenix Ember", phoenixLanding + new Vector3(0f, 2.4f, 0f), HealColor, 1.2f);
+            _api.SendMessageToPlayer(state.Slot, "Phoenix Ember returns you to safe ground.");
+            return;
+        }
+
+        Eliminate(state, "fell into the lava");
+    }
+
+    private void ApplySuddenDeath()
+    {
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated) continue;
+            if (!state.Hero.IsValid || state.Hero.IsDead) continue;
+
+            state.Heat = MathF.Min(200f, state.Heat + 18f);
+            _api.DealTypedDamage(state.Hero, state.Hero, state.Hero.MaxHealth * 0.08f, "magic");
+            _api.CreateFloatingText("Sudden death", state.Hero.Position + new Vector3(0f, 2.6f, 0f), CollapseHotColor, 1.5f);
+        }
+    }
+
+    private void TelegraphVent()
+    {
+        if (_ventPositions.Count == 0) return;
+
+        _pendingVent = _ventPositions[_api.RandomInt(0, _ventPositions.Count - 1)];
+        _pendingVentAt = _matchSeconds + VentTelegraphSeconds;
+        _ventPending = true;
+
+        _api.SpawnExpandingGroundRing(_pendingVent, VentImpactRadius, 4f, 0.9f, CollapseColor);
+        _api.CreateFloatingText("Vent", _pendingVent + new Vector3(0f, 2.4f, 0f), CollapseColor, 1.5f);
+        Broadcast("A vent cracks open.");
+    }
+
+    private void EruptVent(Vector3 vent)
+    {
+        _api.SpawnExpandingBurstSphere(vent, VentImpactRadius + 1f, 14f, 0.5f, CollapseColor);
+        _api.SpawnGroundShockwave(vent, new Vector3(0f, 0f, 1f), VentImpactRadius, 12f, 0.45f, CollapseColor);
+
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead) continue;
+            if (Vector3.Distance(state.Hero.Position, vent) > VentImpactRadius) continue;
+
+            state.Heat = MathF.Min(200f, state.Heat + 20f);
+            ApplyKnockback(null, state.Hero, vent, 8f, 1);
+            _api.SendMessageToPlayer(state.Slot, "A vent erupts under you.");
+        }
+
+        Broadcast("A vent erupts.");
+    }
+
+    private void TickState(float delta)
+    {
+        _statsClock += delta;
+        if (_statsClock < 0.25f) return;
+        float step = _statsClock;
+        _statsClock = 0f;
+
+        _lastSafeUpdate += step;
+        bool refreshSafe = _lastSafeUpdate >= 0.5f;
+        if (refreshSafe) _lastSafeUpdate = 0f;
+
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead) continue;
+
+            if (state.SlowUntil <= _matchSeconds) state.SlowPercent = 0f;
+            if (state.StunUntil <= _matchSeconds) { }
+            if (state.RootUntil > 0f && _matchSeconds >= state.RootUntil)
             {
-                _api.BroadcastMessage("Usage: -kick <slot>");
+                state.RootUntil = 0f;
+                _api.SetUnitCommandsFrozen(state.Hero, false);
             }
-        }
-        else if (trimmed.StartsWith(TargetDummyCommand, StringComparison.OrdinalIgnoreCase))
-        {
-            HandleTargetDummyCommand(senderPlayerIndex);
-        }
-        else if (trimmed.StartsWith(UnlockTilesCommand, StringComparison.OrdinalIgnoreCase))
-        {
-            HandleUnlockTilesCommand();
-        }
-        else if (trimmed.StartsWith("-addai", StringComparison.OrdinalIgnoreCase))
-        {
-            var parts = trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            int targetSlot = -1;
-            if (parts.Length > 1 && int.TryParse(parts[1], out int parsedSlot))
+
+            if (state.BeaconActive && _matchSeconds >= state.BeaconUntil)
             {
-                targetSlot = parsedSlot;
+                state.BeaconActive = false;
+                ClearBeaconMark(state);
             }
-            else
+
+            if (state.AnchorActive && _matchSeconds >= state.AnchorUntil)
             {
-                for (int slot = 1; slot <= RealPlayerSlotCount; slot++)
-                {
-                    if (!playerStates.ContainsKey(slot) && !_api.GetPlayer(slot).IsActive)
-                    {
-                        targetSlot = slot;
-                        break;
-                    }
-                }
+                state.AnchorActive = false;
+                ClearAnchorMark(state);
             }
 
-            if (targetSlot >= 1 && targetSlot <= RealPlayerSlotCount)
+            if (state.ShieldAmount > 0f && _matchSeconds >= state.ShieldUntil)
             {
-                if (_api.AddComputerPlayer(targetSlot, $"Bot {targetSlot}"))
-                {
-                    InitializeSinglePlayer(targetSlot);
-                    _api.BroadcastMessage($"AI player added to slot {targetSlot}.");
-                }
-                else
-                {
-                    _api.BroadcastMessage($"Could not add AI to slot {targetSlot}.");
-                }
+                state.ShieldAmount = 0f;
+                state.ShieldReflect = 0f;
             }
-            else
+
+            SyncHeroAuras(state);
+
+            if (refreshSafe && _phase == WarlockPhase.Combat && IsInsideCollapse(state.Hero.Position))
+                state.LastSafe = state.Hero.Position;
+
+            ApplyHeroStats(state.Slot, false);
+            UpdateHeatBadge(state);
+        }
+
+        SweepStandingWalls();
+
+        if (_phase == WarlockPhase.Combat)
+            TickPassives(step);
+
+        ReconcileShop();
+        RefreshHud(false);
+    }
+
+    private void UpdateHeatBadge(WarlockPlayerState state)
+    {
+        if (_phase != WarlockPhase.Combat) return;
+        if (!state.Hero.IsValid || state.Hero.IsDead) return;
+
+        int heat = (int)MathF.Round(state.Heat);
+        int shown = heat > 0 ? heat : -1;
+        if (shown == state.HeatBadgeShown) return;
+
+        state.HeatBadgeShown = shown;
+        if (shown < 0)
+        {
+            _api.SetUnitOverheadBadge(state.Hero, -1, HeatBadgeLow);
+            return;
+        }
+
+        Vector3 color = Vector3.Lerp(HeatBadgeLow, HeatBadgeHigh, MathF.Min(1f, heat / 200f));
+        _api.SetUnitOverheadBadge(state.Hero, shown, color);
+    }
+
+    private void TickPassives(float delta)
+    {
+        _passiveClock += delta;
+        if (_passiveClock < 1f) return;
+        _passiveClock = 0f;
+
+        foreach (WarlockPlayerState state in _playerStates.Values)
+        {
+            if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead) continue;
+
+            ApplyHeroAuraState(state, state.VeilAura, state.PlateAura);
+
+            if (state.HasPassive(PassiveCinderAura))
             {
-                _api.BroadcastMessage("No available slot found for AI.");
+                foreach (UnitId enemy in EnemiesInRadius(state.Hero.Position, 6f, state.Slot))
+                    _api.DealTypedDamage(state.Hero, enemy, 6f, "magic");
             }
-        }
-    }
 
-    private void HandleTargetDummyCommand(int senderPlayerIndex)
-    {
-        if (!_api.CheatsEnabled)
-        {
-            _api.BroadcastMessage($"{TargetDummyCommand} is only available when cheats are enabled.");
-            return;
-        }
-
-        int playerIndex = ResolveRealPlayerIndex(senderPlayerIndex);
-        if (!IsRealPlayerSlot(playerIndex) || !playerStates.ContainsKey(playerIndex))
-        {
-            _api.BroadcastMessage($"Usage: {TargetDummyCommand} (select one of your units first)");
-            return;
-        }
-
-        DestroyTargetDummies(playerIndex);
-        DestroyGaiaTargetBuilder();
-        RegisterDebugAbilities();
-        HideDebugAbilitiesOnExistingUnits();
-
-        PlayerId player = _api.GetPlayer(playerIndex);
-        var dummies = new List<UnitId>(DraftableUnits.Length);
-
-        for (int index = 0; index < DraftableUnits.Length; index++)
-        {
-            int row = index / TargetDummyRowLength;
-            int column = index % TargetDummyRowLength;
-            float offsetX = (column - (TargetDummyRowLength - 1) * 0.5f) * TargetDummySpacing;
-            float offsetZ = TargetDummyRowOffset + row * TargetDummyRowHeight;
-            Vector3 spawnPosition = ToCoordinatePosition(ArenaCenter, new Vector3(offsetX, 0f, offsetZ));
-
-            UnitId dummy = player.SpawnUnit(DraftableUnits[index], spawnPosition, executeSpawnShader: false, bypassPopulation: true);
-            if (!dummy.IsValid)
-                continue;
-
-            ConfigureTargetDummy(dummy, DraftableUnits[index]);
-            dummies.Add(dummy);
-        }
-
-        SpawnGaiaTargetBuilder();
-
-        targetDummiesByPlayer[playerIndex] = dummies;
-        player.SendMessage($"{dummies.Count} target dummies spawned at the map centre. Select a dummy and use its debug buttons to cycle level and item.");
-    }
-
-    private void SpawnGaiaTargetBuilder()
-    {
-        Vector3 spawnPosition = ToCoordinatePosition(ArenaCenter, new Vector3(0f, 0f, -TargetDummyRowOffset));
-        UnitId builder = _api.GetPlayer(0).SpawnUnit(UnitIds.Builder, spawnPosition, executeSpawnShader: false, bypassPopulation: true);
-        if (!builder.IsValid)
-            return;
-
-        builder.MaxHealth = int.MaxValue;
-        builder.Health = int.MaxValue;
-        builder.Frozen = true;
-        _api.SetUnitFacing(builder, ArenaCenter);
-        _api.EnableUnitAutoCombat(builder, false);
-        gaiaTargetBuilder = builder;
-    }
-
-    private void RestoreGaiaTargetBuilderHealth()
-    {
-        if (!gaiaTargetBuilder.IsValid || gaiaTargetBuilder.IsDead)
-            return;
-
-        gaiaTargetBuilder.Health = int.MaxValue;
-    }
-
-    private void DestroyGaiaTargetBuilder()
-    {
-        if (gaiaTargetBuilder.IsValid && !gaiaTargetBuilder.IsDead)
-            _api.DestroyUnit(gaiaTargetBuilder);
-
-        gaiaTargetBuilder = UnitId.Invalid;
-    }
-
-    private void HandleUnlockTilesCommand()
-    {
-        if (!_api.CheatsEnabled)
-        {
-            _api.BroadcastMessage($"{UnlockTilesCommand} is only available when cheats are enabled.");
-            return;
-        }
-
-        Array.Fill(FoodCapIncreaseMinutes, 0);
-        foodCap = FoodCapIncreaseMinutes.Length;
-        nextFoodCapIncreaseSeconds = GetNextDraftUnlockTimestamp(foodCap);
-
-        foreach (int playerIndex in playerStates.Keys.ToList())
-        {
-            PlayerId player = _api.GetPlayer(playerIndex);
-            player.SetMaxPopulation(foodCap);
-
-            playerStates[playerIndex].NextDraftSeconds = 0;
-            ApplyDraftCooldown(playerIndex);
-        }
-
-        _api.BroadcastMessage($"All {FoodCapIncreaseMinutes.Length} tiles unlocked.");
-    }
-
-    private void RegisterDebugAbilities()
-    {
-        if (debugAbilitiesRegistered)
-            return;
-
-        debugAbilitiesRegistered = true;
-
-        _api.RegisterAbility(DebugCycleLevelAbilityId, "Debug: Cycle Level", "Cycles the target dummy between levels 1 and 9.", string.Empty, true);
-        _api.RegisterAbility(DebugCycleItemAbilityId, "Debug: Cycle Item", "Cycles the target dummy through the map's item pool.", string.Empty, true);
-        _api.RegisterAbility(DebugCycleElementAbilityId, "Debug: Cycle Element", "Cycles the target dummy between Water, Earth and Fire.", string.Empty, true);
-
-        foreach (string unitTypeId in DraftableUnits)
-        {
-            _api.AddUnitTypeAbility(unitTypeId, DebugCycleLevelAbilityId);
-            _api.AddUnitTypeAbility(unitTypeId, DebugCycleItemAbilityId);
-            _api.AddUnitTypeAbility(unitTypeId, DebugCycleElementAbilityId);
-        }
-    }
-
-    private void HideDebugAbilitiesOnExistingUnits()
-    {
-        foreach (int playerIndex in playerStates.Keys)
-        {
-            HideDebugAbilities(_api.GetPlayer(playerIndex).GetUnits());
-            HideDebugAbilities(_api.GetPlayer(playerIndex + ProxyPlayerOffset).GetUnits());
-        }
-    }
-
-    private void HideDebugAbilities(ReadOnlySpan<UnitId> units)
-    {
-        foreach (UnitId unit in units)
-        {
-            if (!targetDummyStates.ContainsKey(unit.UniqueId))
-                HideDebugAbilities(unit);
-        }
-    }
-
-    private void HideDebugAbilities(UnitId unit)
-    {
-        _api.SetAbilityState(unit, DebugCycleLevelAbilityId, true, true);
-        _api.SetAbilityState(unit, DebugCycleItemAbilityId, true, true);
-        _api.SetAbilityState(unit, DebugCycleElementAbilityId, true, true);
-    }
-
-    private void ConfigureTargetDummy(UnitId dummy, string unitTypeId)
-    {
-        var state = new TargetDummyState { UnitTypeId = unitTypeId };
-
-        ApplyHeroStats(dummy, state.Level);
-        dummy.HideHealthAndManaBars = true;
-
-        targetDummyStates[dummy.UniqueId] = state;
-        ApplyTargetDummyItem(dummy, state);
-        ApplyTargetDummyElement(dummy, state);
-        RefreshTargetDummyName(dummy, state);
-    }
-
-    private void ApplyTargetDummyElement(UnitId dummy, TargetDummyState state)
-    {
-        IReadOnlyList<string> abilities = _api.GetUnitTypeAbilities(state.UnitTypeId);
-        for (int index = 0; index < abilities.Count; index++)
-        {
-            string abilityId = abilities[index];
-            if (string.IsNullOrEmpty(abilityId))
-                continue;
-
-            if (IsDebugAbility(abilityId))
+            if (state.HasPassive(PassiveLastEmber))
             {
-                _api.SetAbilityState(dummy, abilityId, false, false);
-                continue;
+                float maxHealth = state.Hero.MaxHealth;
+                state.LastEmberDrain += maxHealth * LastEmberDecayPerSecond;
+                float ceiling = MathF.Max(1f, maxHealth - state.LastEmberDrain);
+                if (state.Hero.Health > ceiling) _api.SetUnitHealth(state.Hero, ceiling);
             }
-
-            if (index >= ElementalAbilityCount)
-            {
-                _api.SetAbilityState(dummy, abilityId, true, true);
-                continue;
-            }
-
-            bool isActive = index == (int)state.Element;
-            _api.SetAbilityState(dummy, abilityId, !isActive, !isActive);
-            string abilityName = _api.GetAbilityName(abilityId);
-            if (isActive)
-                _api.SetAbilityTooltip(abilityId, $"[{state.Element}] {abilityName}");
-            else
-                _api.SetAbilityTooltip(abilityId, $"[{(Element)index}] {abilityName} (disabled)");
         }
     }
 
-    private static bool IsDebugAbility(string abilityId) =>
-        SlugsEqual(abilityId, DebugCycleLevelAbilityId)
-        || SlugsEqual(abilityId, DebugCycleItemAbilityId)
-        || SlugsEqual(abilityId, DebugCycleElementAbilityId);
+    private float _passiveClock;
 
-    private void ApplyTargetDummyItem(UnitId dummy, TargetDummyState state)
+    private bool _reflecting;
+
+    private void HandleUnitDamaged(UnitId victimUnit, UnitId attackerUnit, float amount)
     {
-        foreach (string itemId in dummy.GetItems().ToList())
-            dummy.RemoveItem(itemId);
+        WarlockPlayerState? victim = StateOfUnit(victimUnit.UniqueId);
+        WarlockPlayerState? attacker = StateOfUnit(attackerUnit.UniqueId);
 
-        dummy.AddItem(ItemPool[state.ItemIndex % ItemPool.Length], Math.Max(state.Level, 1));
-    }
-
-    private void CycleTargetDummyLevel(UnitId dummy)
-    {
-        if (!targetDummyStates.TryGetValue(dummy.UniqueId, out TargetDummyState? state))
-            return;
-
-        state.Level = state.Level >= TargetDummyMaxLevel ? 1 : state.Level + 1;
-        ApplyHeroStats(dummy, state.Level);
-        ApplyTargetDummyItem(dummy, state);
-        RefreshTargetDummyName(dummy, state);
-    }
-
-    private void CycleTargetDummyItem(UnitId dummy)
-    {
-        if (!targetDummyStates.TryGetValue(dummy.UniqueId, out TargetDummyState? state))
-            return;
-
-        state.ItemIndex = (state.ItemIndex + 1) % ItemPool.Length;
-        ApplyTargetDummyItem(dummy, state);
-        RefreshTargetDummyName(dummy, state);
-    }
-
-    private void CycleTargetDummyElement(UnitId dummy)
-    {
-        if (!targetDummyStates.TryGetValue(dummy.UniqueId, out TargetDummyState? state))
-            return;
-
-        state.Element = (Element)(((int)state.Element + 1) % AllElements.Length);
-        ApplyTargetDummyElement(dummy, state);
-        RefreshTargetDummyName(dummy, state);
-    }
-
-    private void RefreshTargetDummyName(UnitId dummy, TargetDummyState state)
-    {
-        dummy.Name = GetTargetDummyName(state);
-    }
-
-    private string GetTargetDummyName(TargetDummyState state) =>
-        $"{_api.GetUnitName(state.UnitTypeId)} [L{state.Level}]";
-
-    private void DestroyTargetDummies(int playerIndex)
-    {
-        if (!targetDummiesByPlayer.TryGetValue(playerIndex, out List<UnitId>? dummies))
-            return;
-
-        foreach (UnitId dummy in dummies)
+        if (victim != null && attacker != null && attacker.Slot != victim.Slot)
         {
-            targetDummyStates.Remove(dummy.UniqueId);
+            attacker.DamageDealt += amount;
+            victim.Heat = MathF.Min(200f, victim.Heat + amount * 0.35f);
 
-            if (dummy.IsValid && !dummy.IsDead)
-                _api.DestroyUnit(dummy);
+            if (victim.HasPassive(PassiveMoltenSkin) && _matchSeconds >= victim.NextArmorFlash)
+            {
+                victim.NextArmorFlash = _matchSeconds + MoltenSkinFlashCooldownSeconds;
+                PlayPassiveFlash(victim, VfxIds.MoltenPlate, MoltenSkinSound);
+            }
+
+            if (!_reflecting && victim.ShieldAmount > 0f && _matchSeconds <= victim.ShieldUntil && victim.ShieldReflect > 0f)
+            {
+                _reflecting = true;
+                _api.DealTypedDamage(victim.Hero, attacker.Hero, victim.ShieldReflect, "magic");
+                _reflecting = false;
+            }
+        }
+    }
+
+    private void HandleUnitDied(UnitId deadUnit, UnitId killerUnit)
+    {
+        int deadUnitId = deadUnit.UniqueId;
+        WarlockPlayerState? victim = StateOfUnit(deadUnitId);
+        if (victim == null || victim.Eliminated) return;
+
+        WarlockPlayerState? killer = StateOfUnit(killerUnit.UniqueId);
+        if (killer != null && killer.Slot != victim.Slot)
+        {
+            killer.Kills++;
+            AddGold(killer, (int)KillGold);
+            _api.SendMessageToPlayer(killer.Slot, $"Kill: {_api.GetPlayerName(victim.Slot)} is out. +{KillGold:0} gold.");
         }
 
-        dummies.Clear();
-        targetDummiesByPlayer.Remove(playerIndex);
+        if (_phase == WarlockPhase.Combat && victim.HasPassive(PassiveLastEmber) && !victim.LastEmberUsed)
+        {
+            victim.LastEmberUsed = true;
+            _heroSlots.Remove(deadUnitId);
+            Vector3 emberLanding = StepOutOfWalls(victim.LastSafe);
+            if (!SpawnHeroAt(victim, emberLanding).IsValid)
+            {
+                Eliminate(victim, "was knocked out");
+                return;
+            }
+
+            _api.SetUnitHealth(victim.Hero, MathF.Max(1f, victim.Hero.MaxHealth * 0.15f));
+            victim.LastEmberDrain = MathF.Max(0f, victim.Hero.MaxHealth - victim.Hero.Health);
+            _api.SetUnitInvulnerable(victim.Hero, true);
+            _heroesToUnfreeze.Add((victim.Slot, _matchSeconds + 2f));
+            _api.CreateFloatingText("Last Ember", emberLanding + new Vector3(0f, 2.4f, 0f), HealColor, 1.2f);
+            _api.SendMessageToPlayer(victim.Slot, "Last Ember keeps you alive once this round.");
+            return;
+        }
+
+        _heroSlots.Remove(deadUnitId);
+        Eliminate(victim, "was knocked out");
+    }
+
+    private readonly List<(int Slot, float Until)> _heroesToUnfreeze = new();
+
+    private void ProcessUnfreeze()
+    {
+        for (int i = _heroesToUnfreeze.Count - 1; i >= 0; i--)
+        {
+            (int slot, float until) = _heroesToUnfreeze[i];
+            if (_matchSeconds < until) continue;
+            _heroesToUnfreeze.RemoveAt(i);
+
+            WarlockPlayerState? state = StateOf(slot);
+            if (state == null || !state.Hero.IsValid || state.Hero.IsDead) continue;
+            _api.SetUnitInvulnerable(state.Hero, false);
+        }
+    }
+
+    private void Eliminate(WarlockPlayerState state, string reason)
+    {
+        if (state.Eliminated) return;
+
+        state.Eliminated = true;
+        state.AnchorActive = false;
+        state.BeaconActive = false;
+        state.VeilAura = false;
+        state.PlateAura = false;
+        ClearAnchorMark(state);
+        ClearBeaconMark(state);
+
+        if (state.Hero.IsValid)
+            _heroSlots.Remove(state.Hero.UniqueId);
+
+        if (state.Hero.IsValid && !state.Hero.IsDead)
+            _api.DestroyUnit(state.Hero, false, false);
+
+        Broadcast($"{_api.GetPlayerName(state.Slot)} {reason}.");
+        RefreshHud(true);
     }
 
     private void HandlePlayerLeft(int playerIndex)
     {
-        int realSlot = ResolveRealPlayerIndex(playerIndex);
-        if (playerStates.ContainsKey(realSlot))
+        if (!_playerStates.TryGetValue(playerIndex, out WarlockPlayerState? state)) return;
+
+        if (state.Hero.IsValid && !state.Hero.IsDead)
+            _api.DestroyUnit(state.Hero, false, false);
+
+        DestroyBooths(playerIndex);
+        _playerStates.Remove(playerIndex);
+        _heroSlots.Remove(state.Hero.UniqueId);
+        Broadcast($"{_api.GetPlayerName(playerIndex)} left the arena.");
+    }
+
+    private void HandleChatMessage(string message, int slot)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return;
+        if (!_playerStates.TryGetValue(slot, out WarlockPlayerState? state)) return;
+
+        string text = message.Trim();
+        if (text.Length == 0) return;
+
+        if (text.Equals("-ready", StringComparison.OrdinalIgnoreCase))
         {
-            CleanupPlayer(realSlot);
-            _api.BroadcastMessage($"Player {realSlot} left the game.");
-        }
-    }
-
-    private void CleanupPlayer(int playerIndex)
-    {
-        if (playerStates.TryGetValue(playerIndex, out PlayerState? playerState))
-        {
-            if (playerState.Builder.IsValid && !playerState.Builder.IsDead) _api.DestroyUnit(playerState.Builder);
-            if (playerState.Altar.IsValid && !playerState.Altar.IsDead) _api.DestroyUnit(playerState.Altar);
-            if (playerState.Blacksmith.IsValid && !playerState.Blacksmith.IsDead) _api.DestroyUnit(playerState.Blacksmith);
-            if (playerState.CountdownTextHandle >= 0) _api.DestroyStaticText(playerState.CountdownTextHandle);
-
-            foreach (var unit in _api.GetUnitsOwnedByPlayer(playerIndex))
-            {
-                _api.DestroyUnit(unit);
-            }
-            foreach (var unit in _api.GetUnitsOwnedByPlayer(playerIndex + ProxyPlayerOffset))
-            {
-                _api.DestroyUnit(unit);
-            }
-
-            DestroyPlayerTileLabels(playerIndex);
-            DestroyTargetDummies(playerIndex);
-            playerStates.Remove(playerIndex);
-        }
-    }
-
-    private Vector3 GetPlayerBasePosition(int playerIndex)
-    {
-        Vector3 startLocation = _api.GetPlayer(playerIndex).StartLocation;
-        if (startLocation != Vector3.Zero)
-            return startLocation;
-
-        return _api.GetCoordinate($"PlayerStart{playerIndex}").Center;
-    }
-
-    private static Vector3 GetPlayerOffset(Vector3 basePosition, float delta)
-    {
-        return ToCoordinatePosition(basePosition, GetPlayerRelativeOffset(basePosition, delta));
-    }
-
-    private static Vector3 GetPlayerRelativeOffset(Vector3 basePosition, float delta)
-    {
-        float relativeX = basePosition.X - ArenaCenter.X;
-        float relativeZ = basePosition.Z - ArenaCenter.Z;
-
-        if (MathF.Abs(relativeX) >= MathF.Abs(relativeZ))
-            return new Vector3(relativeX > 0f ? -delta : delta, 0f, 0f);
-
-        return new Vector3(0f, 0f, relativeZ > 0f ? -delta : delta);
-    }
-
-    private void InitializePlayerAlliances(List<int> activePlayerIndices)
-    {
-        foreach (int playerIndex in activePlayerIndices)
-        {
-            PlayerId player = _api.GetPlayer(playerIndex);
-            PlayerId proxyPlayer = _api.GetPlayer(playerIndex + ProxyPlayerOffset);
-            proxyPlayer.SetActive(true);
-            proxyPlayer.IsComputer = true;
-            int team = player.Team;
-
-            player.SetAllied(proxyPlayer, true);
-            proxyPlayer.SetAllied(player, true);
-            proxyPlayer.Team = team;
-
-            foreach (int otherPlayerIndex in activePlayerIndices)
-            {
-                if (otherPlayerIndex == playerIndex || _api.GetPlayer(otherPlayerIndex).Team != team)
-                    continue;
-
-                PlayerId otherProxyPlayer = _api.GetPlayer(otherPlayerIndex + ProxyPlayerOffset);
-                otherProxyPlayer.SetAllied(proxyPlayer, true);
-                proxyPlayer.SetAllied(otherProxyPlayer, true);
-            }
-        }
-    }
-
-    private void InitializePlayerTiles(int playerIndex)
-    {
-        PlayerState playerState = playerStates[playerIndex];
-        Vector3 tileCenter = GetPlayerOffset(playerState.BasePosition, TileOffset);
-
-        for (int columnIndex = -1; columnIndex <= 1; columnIndex++)
-        {
-            for (int rowIndex = -1; rowIndex <= 1; rowIndex++)
-            {
-                playerState.TilePositions.Add(new Vector3(
-                    tileCenter.X + columnIndex * TileSpacing,
-                    tileCenter.Y,
-                    tileCenter.Z + rowIndex * TileSpacing));
-            }
-        }
-
-        _api.Shuffle(playerState.TilePositions);
-    }
-
-    private void InitializePlayerBase(int playerIndex)
-    {
-        PlayerId player = _api.GetPlayer(playerIndex);
-        PlayerState playerState = playerStates[playerIndex];
-        Vector3 startLocation = playerState.BasePosition;
-        Vector3 buildingOffset = GetPlayerOffset(startLocation, BuildingOffset);
-        Vector3 builderOffset = GetPlayerOffset(startLocation, BuilderOffset);
-
-        UnitId builder = player.SpawnUnit(UnitIds.Builder, builderOffset);
-        builder.Damage = 0f;
-        builder.Invulnerable = true;
-        _api.SetUnitFacing(builder, ArenaCenter);
-        playerState.Builder = builder;
-
-        Vector3 altarOffset = MathF.Abs(buildingOffset.X) > MathF.Abs(buildingOffset.Z)
-            ? new Vector3(0f, 0f, BuildingSpacing)
-            : new Vector3(BuildingSpacing, 0f, 0f);
-
-        Vector3 blacksmithOffset = MathF.Abs(buildingOffset.X) > MathF.Abs(buildingOffset.Z)
-            ? new Vector3(0f, 0f, -BuildingSpacing)
-            : new Vector3(-BuildingSpacing, 0f, 0f);
-
-        UnitId altar = player.SpawnUnit(BuildingIds.Altar, ToCoordinatePosition(buildingOffset, altarOffset));
-        altar.Damage = 0f;
-        altar.Invulnerable = true;
-        _api.SetUnitFacing(altar, ArenaCenter);
-        playerState.Altar = altar;
-
-        UnitId blacksmith = player.SpawnUnit(BuildingIds.Blacksmith, ToCoordinatePosition(buildingOffset, blacksmithOffset));
-        blacksmith.Damage = 0f;
-        blacksmith.Invulnerable = true;
-        _api.SetUnitFacing(blacksmith, ArenaCenter);
-        playerState.Blacksmith = blacksmith;
-
-        UnlockPlayerTiles(playerIndex, 1);
-
-        player.PanCameraTo(builder.Position, 0f);
-        player.SelectUnit(builder);
-    }
-
-    private void InitializePlayerDeck(int playerIndex)
-    {
-        PlayerState playerState = playerStates[playerIndex];
-        playerState.Deck.AddRange(DraftableUnits);
-        _api.Shuffle(playerState.Deck);
-        DrawDraftOffers(playerIndex);
-    }
-
-    private void DrawDraftOffers(int playerIndex)
-    {
-        PlayerState playerState = playerStates[playerIndex];
-        playerState.Offers.Clear();
-
-        if (playerState.Deck.Count < 3)
-        {
-            HashSet<string> placedHeroTypes = GetPlayerPlacedHeroes(playerIndex).Select(u => u.TemplateID).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            List<string> replenishments = DraftableUnits.Where(u => !placedHeroTypes.Contains(u) && !playerState.Deck.Contains(u)).ToList();
-            _api.Shuffle(replenishments);
-            playerState.Deck.AddRange(replenishments);
-        }
-
-        for (int drawIndex = 0; drawIndex < 3 && playerState.Deck.Count > 0; drawIndex++)
-        {
-            playerState.Offers.Add(playerState.Deck[0]);
-            playerState.Deck.RemoveAt(0);
-        }
-
-        if (playerState.Offers.Count == 0)
+            state.Ready = true;
+            _api.SendMessageToPlayer(slot, "Ready.");
             return;
+        }
 
-        if (!_api.GetPlayer(playerIndex).IsComputer)
+        if (text.Equals("-help", StringComparison.OrdinalIgnoreCase))
         {
-            string offerList = string.Join(", ", playerState.Offers.Select((typeId, index) =>
-                $"{index + 1}: {_api.GetUnitName(typeId)}"));
+            _api.SendMessageToPlayer(slot, "Commands: select a labelled forge pedestal to buy, or -buy q1..q5 / w1..w5 / e1..e5 / r1..r5 / p1..p5, -up q or -up q2, -item 1..8, -sell q|w|e|r|p, -ready. Every ability and passive you buy stays with you. P (Ember Shove) knocks rivals out of the arena.");
+            return;
+        }
 
-            _api.GetPlayer(playerIndex).SendMessage($"Draft offers: {offerList}. Use the Builder [B] Build menu or select a Circle of Power / Altar to draft.");
+        string[] parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string command = parts[0].ToLowerInvariant();
 
-            UpdateDraftOfferAbilities(playerIndex);
+        if ((command == "-buy" || command == "-item" || command == "-up" || command == "-sell") && parts.Length < 2)
+        {
+            _api.SendMessageToPlayer(slot, "Usage: " + command + " <choice>.");
+            return;
+        }
+
+        string argument = parts.Length > 1 ? parts[1].ToLowerInvariant() : string.Empty;
+        string target = command == "-buy" || command == "-item" ? argument : (parts.Length > 1 ? command.TrimStart('-') : string.Empty);
+
+        switch (command)
+        {
+            case "-buy":
+                HandleBuyCommand(state, argument);
+                break;
+            case "-up":
+                HandleUpgradeCommand(state, argument);
+                break;
+            case "-item":
+                HandleItemCommand(state, argument);
+                break;
+            case "-sell":
+                HandleSellCommand(state, argument);
+                break;
+            default:
+                if (command.Length == 2 && "qwer".Contains(command[0]) && char.IsDigit(command[1]))
+                    HandleBuyCommand(state, command);
+                else if (command.Length == 2 && command[0] == 'p' && char.IsDigit(command[1]))
+                    HandleBuyCommand(state, command);
+                else if (command is "-q" or "-w" or "-e" or "-r" or "-p")
+                    HandleUpgradeCommand(state, command.TrimStart('-'));
+                break;
         }
     }
 
-    private void UpdateDraftOfferAbilities(int playerIndex)
+    private void ProcessPending()
     {
-        if (_api.GetPlayer(playerIndex).IsComputer)
-            return;
-
-        PlayerState playerState = playerStates[playerIndex];
-        HashSet<string> offeredUnitTypeIds = new(playerState.Offers, StringComparer.OrdinalIgnoreCase);
-        HashSet<string> offeredAbilityIds = new(StringComparer.OrdinalIgnoreCase);
-
-        foreach (string offerTypeId in playerState.Offers)
+        for (int i = _pending.Count - 1; i >= 0; i--)
         {
-            foreach (string abilityId in _api.GetUnitTypeAbilities(offerTypeId))
-                offeredAbilityIds.Add(abilityId);
+            PendingEffect pending = _pending[i];
+            if (_matchSeconds < pending.At) continue;
+
+            _pending.RemoveAt(i);
+
+            if (_phase != pending.Phase) continue;
+            if (pending.Slot >= 0 && StateOf(pending.Slot)?.Eliminated == true) continue;
+
+            pending.Action();
         }
+    }
 
-        if (playerState.Builder.IsValid && !playerState.Builder.IsDead)
+    private void ClearPending() => _pending.Clear();
+
+    private void ProcessWalls()
+    {
+        for (int i = _walls.Count - 1; i >= 0; i--)
         {
-            foreach (string unitTypeId in DraftableUnits)
+            WallState wall = _walls[i];
+            if (_matchSeconds < wall.ExpiresAt) continue;
+
+            _api.RemoveRouteObstacle(wall.ObstacleHandle);
+            _api.DestroyWorldVfx(wall.VfxHandle);
+            _walls.RemoveAt(i);
+        }
+    }
+
+    private void SweepStandingWalls()
+    {
+        _joltedThisSweep.Clear();
+
+        foreach (WallState wall in _walls)
+        {
+            if (wall.ExpiresAt <= _matchSeconds) continue;
+
+            foreach (UnitId unit in _api.GetUnitsInRadius(wall.Center, wall.FootprintHalfLength + wall.FootprintHalfWidth + PushBodyRadius))
             {
-                bool isOffered = offeredUnitTypeIds.Contains(unitTypeId);
-                _api.SetAbilityState(playerState.Builder, unitTypeId, !isOffered, !isOffered);
+                if (!unit.IsValid || unit.IsDead) continue;
+                if (!InsideWallFootprint(wall, unit.Position)) continue;
+                if (_joltedThisSweep.Contains(unit.UniqueId)) continue;
+                if (JoltBody(unit, wall)) _joltedThisSweep.Add(unit.UniqueId);
             }
         }
 
-        var unitsToConfigure = GetPlayerCircles(playerIndex).ToList();
-
-        foreach (UnitId unit in unitsToConfigure)
-        {
-            foreach (string unitTypeId in DraftableUnits)
-            {
-                foreach (string abilityId in _api.GetUnitTypeAbilities(unitTypeId))
-                {
-                    bool isOffered = offeredAbilityIds.Contains(abilityId);
-                    _api.SetAbilityState(unit, abilityId, !isOffered, !isOffered);
-                    if (isOffered)
-                        _api.SetAbilityManaCost(unit, abilityId, 0f);
-                }
-            }
-        }
+        ForgetJoltedBodies();
     }
 
-    private void UnlockPlayerTiles(int playerIndex, int count)
+    private bool JoltBody(UnitId unit, WallState wall)
     {
-        PlayerState playerState = playerStates[playerIndex];
-
-        for (int tileCount = 0; tileCount < count && playerState.TilePositions.Count > 0; tileCount++)
-        {
-            int tileLevel = TilesPerPlayer - playerState.TilePositions.Count + 1;
-            Vector3 position = playerState.TilePositions[0];
-            playerState.TilePositions.RemoveAt(0);
-
-            Element initialElement = AllElements[Random.Shared.Next(AllElements.Length)];
-            string circleTypeId = GetCircleUnitTypeId(initialElement);
-            UnitId circle = _api.GetPlayer(playerIndex).SpawnUnit(circleTypeId, position);
-            circle.Damage = 0f;
-            circle.Speed = 0f;
-            circle.Invulnerable = true;
-            circle.HideHealthAndManaBars = true;
-            _api.SetUnitFacing(circle, ArenaCenter);
-
-            var state = new TileState
-            {
-                Kind = TileKind.Circle,
-                CircleLevel = tileLevel,
-                Element = initialElement,
-                ElementAssigned = true,
-                AnchorPosition = position,
-                PlayerIndex = playerIndex
-            };
-            tileStatesByUnitId[circle.UniqueId] = state;
-
-            PerformItemReroll(circle);
-            ApplyElement(circle, state, true);
-            CreateTileLabel(state);
-        }
-
-        UpdateDraftOfferAbilities(playerIndex);
-        ApplyDraftCooldown(playerIndex);
-    }
-
-    private void ApplyDraftCooldownToAllPlayers()
-    {
-        foreach (int playerIndex in playerStates.Keys.ToList())
-            ApplyDraftCooldown(playerIndex);
-    }
-
-    private void ApplyDraftCooldown(int playerIndex)
-    {
-        if (!playerStates.TryGetValue(playerIndex, out PlayerState? playerState))
-            return;
-
-        float remainingSeconds = GetDraftCooldownRemainingSeconds(playerState);
-
-        ApplyDraftCooldownToUnit(playerState.Builder, remainingSeconds);
-
-        foreach (UnitId circle in GetPlayerCircles(playerIndex))
-            ApplyDraftCooldownToUnit(circle, remainingSeconds);
-    }
-
-    private void ApplyDraftCooldownToUnit(UnitId unit, float remainingSeconds)
-    {
-        if (!unit.IsValid || unit.IsDead)
-            return;
-
-        foreach (string unitTypeId in DraftableUnits)
-            unit.SetAbilityCooldown(unitTypeId, remainingSeconds);
-    }
-
-    private float GetDraftCooldownRemainingSeconds(PlayerState playerState)
-    {
-        int unlockAtSeconds = GetNextDraftUnlockTimestamp(playerState.DraftedCount);
-        if (unlockAtSeconds == int.MaxValue)
-            return 0f;
-
-        return Math.Max(0f, unlockAtSeconds - gameSecondsElapsed);
-    }
-
-    private void PerformItemReroll(UnitId unit)
-    {
-        string? previousItemId = null;
-        foreach (string itemId in unit.GetItems().ToList())
-        {
-            previousItemId = itemId;
-            unit.RemoveItem(itemId);
-        }
-
-        List<string> availableItemIds = ItemPool.Where(itemId => itemId != previousItemId).ToList();
-        string? newItemId = _api.PickRandom(availableItemIds) ?? previousItemId;
-        if (newItemId != null)
-        {
-            int charges = tileStatesByUnitId.TryGetValue(unit.UniqueId, out TileState? state)
-                ? Math.Max(state.CircleLevel, 1)
-                : 1;
-            unit.AddItem(newItemId, charges);
-        }
-    }
-
-    private UnitId PerformElementReroll(UnitId unit, TileState state)
-    {
-        List<Element> candidateElements = Enum.GetValues<Element>().ToList();
-        if (state.ElementAssigned)
-            candidateElements.Remove(state.Element);
-
-        state.Element = _api.PickRandom(candidateElements);
-        state.ElementAssigned = true;
-
-        if (state.Kind == TileKind.Circle)
-        {
-            string newCircleTypeId = GetCircleUnitTypeId(state.Element);
-            if (!unit.TemplateID.Equals(newCircleTypeId, StringComparison.OrdinalIgnoreCase))
-            {
-                int playerIndex = unit.Player;
-                Vector3 position = state.AnchorPosition;
-                var items = unit.GetItems().Select(id => (id, unit.GetItemCharges(id))).ToList();
-                tileStatesByUnitId.Remove(unit.UniqueId);
-                _api.DestroyUnit(unit, false, false);
-
-                UnitId newCircle = _api.GetPlayer(playerIndex).SpawnUnit(newCircleTypeId, position);
-                newCircle.Damage = 0f;
-                newCircle.Speed = 0f;
-                newCircle.Invulnerable = true;
-                newCircle.HideHealthAndManaBars = true;
-                _api.SetUnitFacing(newCircle, ArenaCenter);
-
-                foreach (var (itemId, charges) in items)
-                {
-                    newCircle.AddItem(itemId, charges);
-                }
-
-                tileStatesByUnitId[newCircle.UniqueId] = state;
-                unit = newCircle;
-            }
-        }
-
-        ApplyElement(unit, state, true);
-        return unit;
-    }
-
-    private void ApplyElement(UnitId unit, TileState state, bool includeDisabledAbilities)
-    {
-        unit.Name = state.Kind == TileKind.Circle
-            ? $"{state.Element} [Level {state.CircleLevel}]"
-            : state.Element.ToString();
-
-        if (state.Kind != TileKind.Hero)
-            return;
-
-        IReadOnlyList<string> abilities = _api.GetUnitTypeAbilities(unit.TemplateID);
-        // Ordered abilities: [0]=Water, [1]=Earth, [2]=Fire, [3]=Ultimate
-        for (int i = 0; i < ElementalAbilityCount && i < abilities.Count; i++)
-        {
-            Element element = (Element)i;
-            string abilityId = abilities[i];
-            if (string.IsNullOrEmpty(abilityId))
-                continue;
-
-            bool isActive = element == state.Element;
-            if (!isActive && !includeDisabledAbilities)
-                continue;
-
-            _api.SetAbilityState(unit, abilityId, !isActive, false);
-            string abilityName = _api.GetAbilityName(abilityId);
-            if (isActive)
-                _api.SetAbilityTooltip(abilityId, $"[{element}] {abilityName}");
-            else
-                _api.SetAbilityTooltip(abilityId, $"[{element}] {abilityName} (disabled)");
-        }
-
-        RecreateTileLabel(state);
-    }
-
-    private static void ApplyHeroStats(UnitId unit, int level)
-    {
-        if (unit.IsHero)
-            unit.Level = Math.Max(level, 1);
-    }
-
-    private void LockTileUnit(UnitId unit)
-    {
-        unit.AnimationsFrozen = true;
-        unit.Invulnerable = true;
-        unit.HideHealthAndManaBars = true;
-        _api.EnableUnitAutoCombat(unit, false);
-        _api.SetUnitFacing(unit, ArenaCenter);
-        DisableTileUnitAbilities(unit);
-        HideDebugAbilities(unit);
-    }
-
-    private void DisableTileUnitAbilities(UnitId unit)
-    {
-        unit.CommandsFrozen = true;
-    }
-
-    private void ConfigureDraftedHero(UnitId hero, int level, IEnumerable<string> itemIds, Element element, Vector3 anchorPosition, int playerIndex)
-    {
-        ApplyHeroStats(hero, level);
-
-        foreach (string itemId in itemIds)
-        {
-            int charges = Math.Max(level, 1);
-            hero.AddItem(itemId, charges);
-        }
-
-        var state = new TileState
-        {
-            Kind = TileKind.Hero,
-            Element = element,
-            ElementAssigned = true,
-            CircleLevel = level,
-            AnchorPosition = anchorPosition,
-            PlayerIndex = playerIndex
-        };
-        tileStatesByUnitId[hero.UniqueId] = state;
-
-        ApplyElement(hero, state, true);
-        LockTileUnit(hero);
-    }
-
-    private IEnumerable<UnitId> GetPlayerPlacedHeroes(int playerIndex)
-    {
-        foreach (KeyValuePair<int, TileState> entry in tileStatesByUnitId)
-        {
-            if (entry.Value.Kind == TileKind.Hero && entry.Value.PlayerIndex == playerIndex)
-                yield return (UnitId)entry.Key;
-        }
-    }
-
-    private bool IsCircleUnit(UnitId unit) =>
-        (tileStatesByUnitId.TryGetValue(unit.UniqueId, out TileState? state) && state.Kind == TileKind.Circle)
-        || unit.TemplateID.Contains("circle_of_power", StringComparison.OrdinalIgnoreCase)
-        || unit.TemplateID.Contains("CircleOfPower", StringComparison.OrdinalIgnoreCase);
-
-    private IEnumerable<UnitId> GetPlayerCircles(int playerIndex)
-    {
-        foreach (KeyValuePair<int, TileState> entry in tileStatesByUnitId)
-        {
-            if (entry.Value.Kind == TileKind.Circle && entry.Value.PlayerIndex == playerIndex)
-                yield return (UnitId)entry.Key;
-        }
-    }
-
-    private HashSet<string> GetPlayerDraftedUnitTypeIds(int playerIndex) =>
-        GetPlayerPlacedHeroes(playerIndex)
-            .Select(unit => unit.TemplateID)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private void DraftUnit(int playerIndex, string unitTypeId, UnitId circle)
-    {
-        PlayerState playerState = playerStates[playerIndex];
-
-        playerState.Offers.Clear();
-        playerState.DraftedCount++;
-        playerState.NextDraftSeconds = GetNextDraftUnlockTimestamp(playerState.DraftedCount);
-
-        Vector3 position = circle.Position;
-        List<string> itemIds = circle.GetItems().ToList();
-        int circleLevel = 1;
-        Element element = Element.Water;
-        if (tileStatesByUnitId.TryGetValue(circle.UniqueId, out TileState? circleState))
-        {
-            element = circleState.Element;
-            circleLevel = circleState.CircleLevel;
-            position = circleState.AnchorPosition;
-        }
-
-        tileStatesByUnitId.Remove(circle.UniqueId);
-        _api.DestroyUnit(circle, false, false);
-
-        UnitId hero = _api.GetPlayer(playerIndex).SpawnUnit(unitTypeId, position);
-        ConfigureDraftedHero(hero, circleLevel, itemIds, element, position, playerIndex);
-
-        ResetPlayerSelection(playerIndex);
-
-        DrawDraftOffers(playerIndex);
-        UnlockPlayerTiles(playerIndex, 1);
-        ApplyDraftCooldown(playerIndex);
-    }
-
-    private void PerformComputerDraft(int playerIndex)
-    {
-        PlayerState playerState = playerStates[playerIndex];
-        if (playerState.Offers.Count == 0)
-            DrawDraftOffers(playerIndex);
-
-        if (playerState.Offers.Count == 0)
-            return;
-
-        string chosenUnitTypeId = playerState.Offers[Random.Shared.Next(playerState.Offers.Count)];
-        List<UnitId> circles = GetPlayerCircles(playerIndex).ToList();
-        if (circles.Count == 0)
-            return;
-
-        UnitId chosenCircle = circles[Random.Shared.Next(circles.Count)];
-        if (!chosenCircle.IsValid)
-            return;
-
-        DraftUnit(playerIndex, chosenUnitTypeId, chosenCircle);
-    }
-
-    private void ApplyPlayerTechToProxy(PlayerId player, PlayerId proxyPlayer)
-    {
-        foreach (UpgradeDefinition upgrade in DraftableUpgrades)
-        {
-            int techLevel = player.GetTechLevel(upgrade.TechId);
-            if (techLevel > 0)
-                proxyPlayer.SetTechLevel(upgrade.TechId, techLevel);
-        }
-    }
-
-    private UnitId PerformHeroReroll(UnitId unit, int playerIndex)
-    {
-        PlayerId player = _api.GetPlayer(playerIndex);
-        HashSet<string> draftedUnitTypeIds = GetPlayerDraftedUnitTypeIds(playerIndex);
-        List<string> candidates = DraftableUnits.Where(id => !draftedUnitTypeIds.Contains(id)).ToList();
-        string? replacement = _api.PickRandom(candidates);
-
-        if (replacement == null)
-        {
-            player.SendMessage("No other heroes are available to reroll into.");
-            return unit;
-        }
-
-        TileState state = tileStatesByUnitId[unit.UniqueId];
-        Vector3 position = state.AnchorPosition;
-        int level = state.CircleLevel;
-        List<string> itemIds = unit.GetItems().ToList();
-
-        PlayerState playerState = playerStates[playerIndex];
-        if (playerState.DamageDealtPerUnitTypePerWave.TryGetValue(unit.TemplateID, out Dictionary<int, float>? damageRecords))
-            damageRecords.Clear();
-
-        tileStatesByUnitId.Remove(unit.UniqueId);
-        _api.DestroyUnit(unit, false, false);
-
-        UnitId newUnit = player.SpawnUnit(replacement, position);
-        ConfigureDraftedHero(newUnit, level, itemIds, state.Element, position, playerIndex);
-        SelectUnitForPlayer(playerIndex, newUnit);
-        return newUnit;
-    }
-
-    private void PerformAllReroll(UnitId unit, TileState state, int playerIndex)
-    {
-        PerformItemReroll(unit);
-        UnitId currentUnit = PerformElementReroll(unit, state);
-        if (state.Kind == TileKind.Hero)
-            PerformHeroReroll(currentUnit, playerIndex);
-    }
-
-    private void SwapTileUnits(UnitId caster, UnitId target, int playerIndex)
-    {
-        PlayerState playerState = playerStates[playerIndex];
-
-        if (playerState.DamageDealtPerUnitTypePerWave.TryGetValue(caster.TemplateID, out Dictionary<int, float>? casterDamage))
-            casterDamage.Clear();
-        if (playerState.DamageDealtPerUnitTypePerWave.TryGetValue(target.TemplateID, out Dictionary<int, float>? targetDamage))
-            targetDamage.Clear();
-
-        if (tileStatesByUnitId.TryGetValue(caster.UniqueId, out TileState? casterState)
-            && tileStatesByUnitId.TryGetValue(target.UniqueId, out TileState? targetState))
-        {
-            int tempLevel = casterState.CircleLevel;
-            casterState.CircleLevel = targetState.CircleLevel;
-            targetState.CircleLevel = tempLevel;
-
-            Vector3 tempPos = casterState.AnchorPosition;
-            casterState.AnchorPosition = targetState.AnchorPosition;
-            targetState.AnchorPosition = tempPos;
-
-            ApplyTileLevelToUnit(caster, casterState);
-            ApplyTileLevelToUnit(target, targetState);
-        }
-
-        _api.SwapUnitPositions(caster, target);
-        ResetPlayerSelection(playerIndex);
-    }
-
-    private void ApplyTileLevelToUnit(UnitId unit, TileState state)
-    {
-        if (state.Kind == TileKind.Hero)
-        {
-            ApplyHeroStats(unit, state.CircleLevel);
-            LockTileUnit(unit);
-        }
-        else if (state.Kind == TileKind.Circle)
-        {
-            unit.Name = $"{state.Element} [Level {state.CircleLevel}]";
-        }
-
-        foreach (string itemId in unit.GetItems().ToList())
-        {
-            int charges = Math.Max(state.CircleLevel, 1);
-            unit.SetItemCharges(itemId, charges);
-        }
-
-        RefreshTileLabel(state);
-    }
-
-    private void CreateTileLabel(TileState state)
-    {
-        if (state.LabelHandle >= 0 || state.Kind != TileKind.Hero)
-            return;
-
-        state.LabelHandle = _api.CreateStaticText(
-            GetTileLabelText(state),
-            state.AnchorPosition + new Vector3(0f, 2.5f, 0f),
-            GetTileLabelColor(state),
-            TileLabelFontSize);
-    }
-
-    private void RefreshTileLabel(TileState state)
-    {
-        if (state.LabelHandle < 0)
-        {
-            CreateTileLabel(state);
-            return;
-        }
-
-        _api.SetStaticText(state.LabelHandle, GetTileLabelText(state));
-    }
-
-    private void RecreateTileLabel(TileState state)
-    {
-        if (state.Kind != TileKind.Hero)
-            return;
-
-        if (state.LabelHandle >= 0)
-        {
-            _api.DestroyStaticText(state.LabelHandle);
-            state.LabelHandle = -1;
-        }
-
-        CreateTileLabel(state);
-    }
-
-    private void DestroyPlayerTileLabels(int playerIndex)
-    {
-        foreach (KeyValuePair<int, TileState> entry in tileStatesByUnitId)
-        {
-            TileState state = entry.Value;
-            if (state.PlayerIndex != playerIndex || state.LabelHandle < 0)
-                continue;
-
-            _api.DestroyStaticText(state.LabelHandle);
-            state.LabelHandle = -1;
-        }
-    }
-
-    private static string GetTileLabelText(TileState state) =>
-        Math.Max(state.CircleLevel, 1).ToString();
-
-    private static Vector3 GetTileLabelColor(TileState state) =>
-        ElementColors.TryGetValue(state.Element, out Vector3 color) ? color : Vector3.One;
-
-    private void HandleSpawnTimerTick()
-    {
-        roundClockSeconds += 1f;
-
-        if (roundClockSeconds >= WaveIntervalSeconds)
-        {
-            roundClockSeconds -= WaveIntervalSeconds;
-            StartWaveRound();
-        }
-
-        foreach (KeyValuePair<int, PlayerState> entry in playerStates)
-        {
-            PlayerState playerState = entry.Value;
-
-            if (!playerState.HasSpawnedThisRound && roundClockSeconds >= playerState.SpawnAtSeconds)
-            {
-                playerState.HasSpawnedThisRound = true;
-                if (_api.GetPlayer(entry.Key).IsActive)
-                    SpawnWaveForPlayer(entry.Key);
-            }
-
-            float secondsUntilSpawn = playerState.SpawnAtSeconds - roundClockSeconds;
-            bool isCountdownVisible = !playerState.HasSpawnedThisRound && secondsUntilSpawn <= WaveCountdownVisibleSeconds;
-            if (isCountdownVisible)
-            {
-                _api.SetStaticText(playerState.CountdownTextHandle, ((int)MathF.Ceiling(secondsUntilSpawn)).ToString());
-
-                if (!playerState.IsCountdownVisible)
-                {
-                    playerState.IsCountdownVisible = true;
-                    _api.SetStaticTextColor(playerState.CountdownTextHandle, ResolveWaveTextColor(entry.Key));
-                    _api.SetStaticTextVisible(playerState.CountdownTextHandle, true);
-                }
-            }
-            else if (playerState.IsCountdownVisible)
-            {
-                playerState.IsCountdownVisible = false;
-                _api.SetStaticTextVisible(playerState.CountdownTextHandle, false);
-            }
-        }
-
-        AdvanceWaveRetargeting();
-    }
-
-    private void AdvanceWaveRetargeting()
-    {
-        float arrivalRadiusSquared = WaveArrivalRadius * WaveArrivalRadius;
-
-        foreach (KeyValuePair<int, TileState> entry in waveUnitStatesByUnitId)
-        {
-            TileState state = entry.Value;
-            if (state.RetargetedToCenter)
-                continue;
-
-            UnitId unit = entry.Key;
-            if (unit.IsDead)
-                continue;
-
-            if (Vector3.DistanceSquared(unit.Position, state.AssignedDestination) > arrivalRadiusSquared)
-                continue;
-
-            unit.AttackMove(ArenaCenter);
-            state.AssignedDestination = ArenaCenter;
-            state.RetargetedToCenter = true;
-        }
-    }
-
-    private int ResolveRoundTargetPlayerIndex(int playerIndex) =>
-        roundTargetSlotOrder[(playerIndex - 1) % roundTargetSlotOrder.Count];
-
-    private bool TryResolveWaveTargetPlayerIndex(int playerIndex, out int targetPlayerIndex)
-    {
-        targetPlayerIndex = ResolveRoundTargetPlayerIndex(playerIndex);
-        if (targetPlayerIndex == playerIndex)
-            return false;
-
-        if (!playerStates.ContainsKey(targetPlayerIndex) || !_api.GetPlayer(targetPlayerIndex).IsActive)
-            return false;
-
+        if (!unit.IsValid || unit.IsDead) return false;
+        if (WasJoltedOutOfWall(unit, wall)) return false;
+        if (!ShoveOutOfWall(unit, wall)) return false;
+
+        _joltedBodies.Add(new JoltedBody { Unit = unit, Wall = wall });
+        Schedule(ShoveVerifySeconds, () => VerifyShove(unit, wall));
         return true;
     }
 
-    private Vector3 ResolveWaveTargetPosition(int playerIndex)
+    private void ForgetJoltedBody(UnitId unit, WallState wall)
     {
-        return TryResolveWaveTargetPlayerIndex(playerIndex, out int targetPlayerIndex)
-            ? playerStates[targetPlayerIndex].SpawnPosition
-            : ArenaCenter;
-    }
-
-    private Vector3 ResolveWaveTextColor(int playerIndex)
-    {
-        return TryResolveWaveTargetPlayerIndex(playerIndex, out int targetPlayerIndex)
-            ? _api.GetPlayer(targetPlayerIndex).Color
-            : ColorWhite;
-    }
-
-    private void StartWaveRound()
-    {
-        waveNumber++;
-
-        _api.Shuffle(spawnSlotOrder);
-        _api.Shuffle(roundTargetSlotOrder);
-
-        int slotCursor = 0;
-        foreach (int playerIndex in playerStates.Keys.OrderBy(index => index))
+        for (int index = _joltedBodies.Count - 1; index >= 0; index--)
         {
-            PlayerState playerState = playerStates[playerIndex];
-            playerState.SpawnedUnitsPerWave[waveNumber] = new List<UnitId>();
+            JoltedBody jolted = _joltedBodies[index];
+            if (jolted.Wall != wall || jolted.Unit.UniqueId != unit.UniqueId) continue;
+            _joltedBodies.RemoveAt(index);
+        }
+    }
 
-            if (!_api.GetPlayer(playerIndex).IsActive)
+    private bool HasFlippedShove(UnitId unit, WallState wall)
+    {
+        foreach (JoltedBody jolted in _joltedBodies)
+            if (jolted.Wall == wall && jolted.Unit.UniqueId == unit.UniqueId) return jolted.Flipped;
+
+        return false;
+    }
+
+    private bool WasJoltedOutOfWall(UnitId unit, WallState wall)
+    {
+        foreach (JoltedBody jolted in _joltedBodies)
+        {
+            if (jolted.Wall != wall) continue;
+            if (jolted.Unit.UniqueId == unit.UniqueId) return true;
+        }
+
+        return false;
+    }
+
+    private void ForgetJoltedBodies()
+    {
+        for (int index = _joltedBodies.Count - 1; index >= 0; index--)
+        {
+            JoltedBody jolted = _joltedBodies[index];
+            if (!jolted.Unit.IsValid || jolted.Unit.IsDead)
             {
-                playerState.HasSpawnedThisRound = true;
+                _joltedBodies.RemoveAt(index);
                 continue;
             }
 
-            playerState.SpawnAtSeconds = spawnOffsetSlots[spawnSlotOrder[slotCursor]];
-            playerState.HasSpawnedThisRound = false;
-            slotCursor++;
+            WallState? wall = jolted.Wall;
+            if (wall == null || wall.ExpiresAt <= _matchSeconds || !_walls.Contains(wall) || !InsideWallFootprint(wall, jolted.Unit.Position))
+                _joltedBodies.RemoveAt(index);
         }
     }
 
-    private void SpawnWaveForPlayer(int playerIndex)
+    private struct JoltedBody
     {
-        PlayerState playerState = playerStates[playerIndex];
-        PlayerId player = _api.GetPlayer(playerIndex);
-        int proxyPlayerIndex = playerIndex + ProxyPlayerOffset;
-        PlayerId proxyPlayer = _api.GetPlayer(proxyPlayerIndex);
+        public UnitId Unit;
+        public WallState? Wall;
+        public bool Flipped;
+    }
 
-        List<UnitId> draftedUnits = GetPlayerPlacedHeroes(playerIndex).ToList();
-        Vector3 tileCenter = GetPlayerOffset(playerState.BasePosition, TileOffset);
-        Vector3 waveTargetPosition = ResolveWaveTargetPosition(playerIndex);
+    private static bool InsideWallFootprint(WallState wall, Vector3 point)
+    {
+        WallFrame(wall, out Vector2 lengthAxis, out Vector2 widthAxis);
+        Vector2 offset = new(point.X - wall.Center.X, point.Z - wall.Center.Z);
+        if (MathF.Abs(Vector2.Dot(offset, lengthAxis)) > wall.FootprintHalfLength) return false;
+        return MathF.Abs(Vector2.Dot(offset, widthAxis)) <= wall.FootprintHalfWidth;
+    }
 
-        ApplyPlayerTechToProxy(player, proxyPlayer);
-
-        foreach (UnitId draftedUnit in draftedUnits)
+    private void ClearHeroAuras()
+    {
+        foreach (WarlockPlayerState state in _playerStates.Values)
         {
-            tileStatesByUnitId.TryGetValue(draftedUnit.UniqueId, out TileState? tileState);
-            Vector3 anchorPos = tileState?.AnchorPosition ?? draftedUnit.Position;
-            var unitOffset = anchorPos - tileCenter;
-            Vector3 spawnPosition = ToCoordinatePosition(playerState.SpawnPosition, unitOffset);
-
-            UnitId clone = proxyPlayer.SpawnUnit(draftedUnit.TemplateID, spawnPosition, executeSpawnShader: true, bypassPopulation: true);
-            ApplyHeroStats(clone, tileState?.CircleLevel ?? draftedUnit.Level);
-            _api.EnableUnitAutoCombat(clone, true);
-
-            foreach (UpgradeDefinition upgrade in DraftableUpgrades)
-            {
-                if (string.IsNullOrEmpty(upgrade.AbilityId))
-                    continue;
-
-                int techLevel = player.GetTechLevel(upgrade.TechId);
-                _api.SetAbilityState(clone, upgrade.AbilityId, techLevel <= 0, techLevel <= 0);
-            }
-
-            foreach (string itemId in draftedUnit.GetItems())
-            {
-                int charges = draftedUnit.GetItemCharges(itemId);
-                clone.AddItem(itemId, charges);
-            }
-
-            Element element = tileState?.Element ?? Element.Water;
-
-            var cloneState = new TileState
-            {
-                Kind = TileKind.Hero,
-                Element = element,
-                ElementAssigned = true,
-                PlayerIndex = proxyPlayerIndex,
-                AssignedDestination = waveTargetPosition,
-                RetargetedToCenter = waveTargetPosition == ArenaCenter
-            };
-            waveUnitStatesByUnitId[clone.UniqueId] = cloneState;
-            ApplyElement(clone, cloneState, false);
-
-            HideDebugAbilities(clone);
-            _api.SetUnitFacing(clone, ArenaCenter);
-            clone.AttackMove(waveTargetPosition);
-            playerState.SpawnedUnitsPerWave[waveNumber].Add(clone);
-            waveUnitSpawnTimes[clone.UniqueId] = gameSecondsElapsed;
+            ClearAnchorMark(state);
+            ClearBeaconMark(state);
+            if (state.Hero.IsValid && !state.Hero.IsDead)
+                _api.AttachPersistentAura(state.Hero, "none");
         }
     }
 
-    private void PerformComputerResearch(int playerIndex)
+    private void RestoreAllWalls()
     {
-        PlayerId player = _api.GetPlayer(playerIndex);
-
-        foreach (UpgradeResearchRule rule in UpgradeResearchRules)
+        foreach (WallState wall in _walls)
         {
-            if (player.GetTechLevel(rule.TechId) >= rule.MaxLevel)
-                continue;
-
-            if (player.Gold < rule.CostGold)
-                continue;
-
-            player.AdjustGold(-rule.CostGold);
-            player.AddTechLevel(rule.TechId);
-            return;
+            _api.RemoveRouteObstacle(wall.ObstacleHandle);
+            _api.DestroyWorldVfx(wall.VfxHandle);
         }
+
+        _walls.Clear();
     }
 
-    private void HandleGameTimerTick()
+    private void Broadcast(string message) => _api.BroadcastMessage(message);
+
+    private void Fail(string message)
     {
-        gameSecondsElapsed++;
-
-        while (foodCap < FoodCapIncreaseMinutes.Length && gameSecondsElapsed >= nextFoodCapIncreaseSeconds)
-            IncreaseFoodCap();
-
-        foreach (int playerIndex in playerStates.Keys)
-        {
-            if (_api.GetPlayer(playerIndex).IsComputer)
-            {
-                PlayerState playerState = playerStates[playerIndex];
-                while (playerState.DraftedCount < foodCap && GetPlayerCircles(playerIndex).Any())
-                {
-                    PerformComputerDraft(playerIndex);
-                }
-
-                if (gameSecondsElapsed % ComputerResearchIntervalSeconds == 0)
-                    PerformComputerResearch(playerIndex);
-            }
-        }
-    }
-
-    private void IncreaseFoodCap()
-    {
-        if (foodCap >= FoodCapIncreaseMinutes.Length)
-            return;
-
-        foodCap++;
-        nextFoodCapIncreaseSeconds = GetNextDraftUnlockTimestamp(foodCap);
-        ApplyDraftCooldownToAllPlayers();
-
-        foreach (int playerIndex in playerStates.Keys.ToList())
-        {
-            PlayerId player = _api.GetPlayer(playerIndex);
-            player.SetMaxPopulation(foodCap);
-
-            if (player.IsComputer)
-            {
-                PlayerState playerState = playerStates[playerIndex];
-                while (playerState.DraftedCount < foodCap && GetPlayerCircles(playerIndex).Any())
-                {
-                    PerformComputerDraft(playerIndex);
-                }
-            }
-        }
-    }
-
-    private void GrantWoodPassive()
-    {
-        foreach (int playerIndex in playerStates.Keys)
-            _api.GetPlayer(playerIndex).AdjustWood(1f);
-    }
-
-    private void GrantPassiveExperience()
-    {
-        foreach (PlayerState playerState in playerStates.Values)
-        {
-            if (playerState.Builder.IsValid && !playerState.Builder.IsDead)
-            {
-                var builder = playerState.Builder;
-                builder.Experience += 15f;
-            }
-        }
-    }
-
-    private void ApplyNegativeHealthRegen()
-    {
-        foreach (PlayerState playerState in playerStates.Values)
-        {
-            foreach (List<UnitId> waveUnits in playerState.SpawnedUnitsPerWave.Values)
-            {
-                for (int unitIndex = waveUnits.Count - 1; unitIndex >= 0; unitIndex--)
-                {
-                    UnitId unit = waveUnits[unitIndex];
-                    if (unit.IsDead)
-                    {
-                        waveUnitSpawnTimes.Remove(unit.UniqueId);
-                        waveUnits.RemoveAt(unitIndex);
-                        continue;
-                    }
-
-                    if (!IsProxyPlayerSlot(unit.Player))
-                        continue;
-
-                    if (!waveUnitSpawnTimes.TryGetValue(unit.UniqueId, out float spawnTime))
-                    {
-                        spawnTime = gameSecondsElapsed;
-                        waveUnitSpawnTimes[unit.UniqueId] = spawnTime;
-                    }
-
-                    float battleDuration = gameSecondsElapsed - spawnTime;
-                    if (battleDuration <= WaveIntervalSeconds)
-                        continue;
-
-                    float overtimeSeconds = battleDuration - WaveIntervalSeconds;
-                    float overtimeWaves = overtimeSeconds / WaveIntervalSeconds;
-                    float baseDamageMultiplier = MathF.Pow(1.1f, MathF.Max(1f, overtimeWaves)) - 1f;
-
-                    float damageMultiplier = IsDraftableUnit(unit.TemplateID)
-                        ? baseDamageMultiplier
-                        : baseDamageMultiplier * 2f;
-
-                    _api.DealDamage(unit, unit, unit.MaxHealth * damageMultiplier);
-                    if (!unit.HasBuff(AntiSnowballPoisonBuffId))
-                        unit.AddBuff(AntiSnowballPoisonBuffId, float.PositiveInfinity);
-
-                    if (unit.IsDead)
-                    {
-                        waveUnitSpawnTimes.Remove(unit.UniqueId);
-                        waveUnits.RemoveAt(unitIndex);
-                    }
-                }
-            }
-        }
-    }
-
-    private void HandleSpellCast(UnitId caster, string spellId, Vector3 targetPosition)
-    {
-        if (!caster.IsValid)
-            return;
-
-        int playerIndex = ResolveRealPlayerIndex(caster.Player);
-        PlayerId player = _api.GetPlayer(playerIndex);
-
-        if (SlugsEqual(spellId, DebugCycleLevelAbilityId))
-        {
-            CycleTargetDummyLevel(caster);
-            return;
-        }
-
-        if (SlugsEqual(spellId, DebugCycleItemAbilityId))
-        {
-            CycleTargetDummyItem(caster);
-            return;
-        }
-
-        if (SlugsEqual(spellId, DebugCycleElementAbilityId))
-        {
-            CycleTargetDummyElement(caster);
-            return;
-        }
-
-        UpgradeDefinition? upgrade = DraftableUpgrades.FirstOrDefault(u => !string.IsNullOrEmpty(u.AbilityId) && SlugsEqual(u.AbilityId, spellId));
-        if (upgrade != null)
-        {
-            player.AddTechLevel(upgrade.TechId);
-            _api.GetPlayer(playerIndex + ProxyPlayerOffset).AddTechLevel(upgrade.TechId);
-            string upgradeName = _api.GetAbilityName(upgrade.AbilityId);
-            player.SendMessage($"{upgradeName} upgraded (Level {player.GetTechLevel(upgrade.TechId)}).");
-            return;
-        }
-
-        if (SlugsEqual(spellId, SoulSiphonAbilityId))
-        {
-            ApplySoulSiphon(caster, targetPosition);
-        }
-        else if (SlugsEqual(spellId, HealingWaveAbilityId))
-        {
-            ApplyHealingWave(caster, targetPosition);
-        }
-        else if (SlugsEqual(spellId, RerollItemAbilityId))
-        {
-            PerformItemReroll(caster);
-        }
-        else if (SlugsEqual(spellId, RerollElementAbilityId) && tileStatesByUnitId.TryGetValue(caster.UniqueId, out TileState? elementState))
-        {
-            PerformElementReroll(caster, elementState);
-        }
-        else if (SlugsEqual(spellId, RerollHeroAbilityId) && tileStatesByUnitId.TryGetValue(caster.UniqueId, out TileState? heroState) && heroState.Kind == TileKind.Hero)
-        {
-            PerformHeroReroll(caster, playerIndex);
-        }
-        else if (SlugsEqual(spellId, RerollAllAbilityId) && tileStatesByUnitId.TryGetValue(caster.UniqueId, out TileState? allState))
-        {
-            PerformAllReroll(caster, allState, playerIndex);
-        }
-        else if (SlugsEqual(spellId, SwapTileUnitsAbilityId))
-        {
-            HandleSwapAbilityCast(caster, targetPosition, playerIndex);
-        }
-        else
-        {
-            TryDraftFromAbilityCast(caster, spellId);
-        }
-    }
-
-    private static string StripSlugPrefix(string slug)
-    {
-        string trimmed = slug.Trim();
-        int separatorIndex = trimmed.LastIndexOf('/');
-        return separatorIndex >= 0 ? trimmed[(separatorIndex + 1)..] : trimmed;
-    }
-
-    private static bool SlugsEqual(string? first, string? second)
-    {
-        if (first == null || second == null)
-            return false;
-
-        return string.Equals(
-            StripSlugPrefix(first).Trim(),
-            StripSlugPrefix(second).Trim(),
-            StringComparison.OrdinalIgnoreCase);
-    }
-
-    private void HandleSwapAbilityCast(UnitId caster, Vector3 targetPosition, int playerIndex)
-    {
-        UnitId targetTileUnit = UnitId.Invalid;
-        foreach (UnitId u in _api.GetUnitsInRadius(targetPosition, 2f))
-        {
-            if (u.Player == playerIndex && u.UniqueId != caster.UniqueId && tileStatesByUnitId.ContainsKey(u.UniqueId))
-            {
-                targetTileUnit = u;
-                break;
-            }
-        }
-
-        if (targetTileUnit.IsValid)
-            SwapTileUnits(caster, targetTileUnit, playerIndex);
-    }
-
-    private void TryDraftFromAbilityCast(UnitId caster, string spellId)
-    {
-        int playerIndex = ResolveRealPlayerIndex(caster.Player);
-        if (!playerStates.TryGetValue(playerIndex, out PlayerState? playerState))
-            return;
-
-        PlayerId player = _api.GetPlayer(playerIndex);
-
-        bool isCircle = IsCircleUnit(caster);
-        bool isAltar = caster.TemplateID.Equals(BuildingIds.Altar, StringComparison.OrdinalIgnoreCase)
-            || caster.TemplateID.Equals("altar", StringComparison.OrdinalIgnoreCase);
-
-        UnitId draftTargetCircle = UnitId.Invalid;
-
-        if (isCircle)
-        {
-            draftTargetCircle = caster;
-        }
-        else if (isAltar)
-        {
-            draftTargetCircle = GetPlayerCircles(playerIndex).FirstOrDefault();
-        }
-
-        if (!draftTargetCircle.IsValid)
-            return;
-
-        string? matchedUnitTypeId = null;
-        foreach (string unitTypeId in DraftableUnits)
-        {
-            var abilities = _api.GetUnitTypeAbilities(unitTypeId);
-            if (abilities.Any(a => a.Equals(spellId, StringComparison.OrdinalIgnoreCase)
-                || a.EndsWith($"/{spellId}", StringComparison.OrdinalIgnoreCase)
-                || spellId.EndsWith($"/{a}", StringComparison.OrdinalIgnoreCase)))
-            {
-                matchedUnitTypeId = unitTypeId;
-                break;
-            }
-        }
-
-        if (matchedUnitTypeId == null)
-            return;
-
-        if (!playerState.Offers.Contains(matchedUnitTypeId)
-            && !playerState.Offers.Any(o => matchedUnitTypeId.EndsWith(o, StringComparison.OrdinalIgnoreCase)))
-        {
-            player.SendMessage($"{_api.GetUnitName(matchedUnitTypeId)} is not currently offered for draft.");
-            return;
-        }
-
-        if (playerState.DraftedCount >= foodCap)
-        {
-            player.SendMessage("Food Cap Exceeded");
-            return;
-        }
-
-        if (gameSecondsElapsed < playerState.NextDraftSeconds)
-        {
-            player.SendMessage($"Draft is on cooldown for {playerState.NextDraftSeconds - gameSecondsElapsed} more seconds.");
-            return;
-        }
-
-        DraftUnit(playerIndex, matchedUnitTypeId, draftTargetCircle);
-    }
-
-    private void HandleConstructionFinished(UnitId constructedUnit)
-    {
-        if (!constructedUnit.IsValid || constructedUnit.IsDead)
-            return;
-
-        if (tileStatesByUnitId.ContainsKey(constructedUnit.UniqueId))
-            return;
-
-        string unitId = constructedUnit.TemplateID;
-        if (!IsDraftableUnit(unitId))
-            return;
-
-        int playerIndex = ResolveRealPlayerIndex(constructedUnit.Player);
-        if (!playerStates.TryGetValue(playerIndex, out PlayerState? playerState))
-        {
-            _api.DestroyUnit(constructedUnit, false, false);
-            return;
-        }
-
-        PlayerId player = _api.GetPlayer(playerIndex);
-
-        string matchedUnitTypeId = DraftableUnits.FirstOrDefault(u =>
-            u.Equals(unitId, StringComparison.OrdinalIgnoreCase)
-            || u.EndsWith($"/{unitId}", StringComparison.OrdinalIgnoreCase)
-            || unitId.EndsWith($"/{u}", StringComparison.OrdinalIgnoreCase)) ?? unitId;
-
-        Vector3 buildPos = constructedUnit.Position;
-        _api.DestroyUnit(constructedUnit, false, false);
-
-        if (!playerState.Offers.Contains(matchedUnitTypeId, StringComparer.OrdinalIgnoreCase))
-        {
-            player.SendMessage($"{_api.GetUnitName(matchedUnitTypeId)} is not currently offered for draft.");
-            ResetPlayerSelection(playerIndex);
-            return;
-        }
-
-        if (playerState.DraftedCount >= foodCap)
-        {
-            player.SendMessage("Food Cap Exceeded");
-            ResetPlayerSelection(playerIndex);
-            return;
-        }
-
-        if (gameSecondsElapsed < playerState.NextDraftSeconds)
-        {
-            player.SendMessage($"Draft is on cooldown for {playerState.NextDraftSeconds - gameSecondsElapsed} more seconds.");
-            ResetPlayerSelection(playerIndex);
-            return;
-        }
-
-        UnitId targetCircle = GetPlayerCircles(playerIndex)
-            .OrderBy(c => Vector3.DistanceSquared(c.Position, buildPos))
-            .FirstOrDefault();
-
-        if (!targetCircle.IsValid)
-        {
-            player.SendMessage("No available Circle of Power to draft onto.");
-            ResetPlayerSelection(playerIndex);
-            return;
-        }
-
-        DraftUnit(playerIndex, matchedUnitTypeId, targetCircle);
-    }
-
-    private void ApplySoulSiphon(UnitId caster, Vector3 targetPosition)
-    {
-        int casterTeam = _api.GetPlayer(caster.Player).Team;
-        int rewardedPlayerIndex = ResolveRealPlayerIndex(caster.Player);
-
-        foreach (UnitId target in _api.GetUnitsInRadius(targetPosition, SoulSiphonRadius))
-        {
-            if (target.IsDead || _api.GetPlayer(target.Player).Team == casterTeam)
-                continue;
-
-            float healthPercent = 100f * target.Health / target.MaxHealth;
-            float executeChance = 26f - healthPercent;
-            if (executeChance < 0f)
-                continue;
-
-            if (_api.RandomInt(1, 100) <= executeChance)
-            {
-                _api.KillUnit(target);
-                _api.GetPlayer(rewardedPlayerIndex).AdjustWood(1f);
-            }
-        }
-    }
-
-    private void ApplyHealingWave(UnitId caster, Vector3 targetPosition)
-    {
-        foreach (UnitId target in _api.GetUnitsInRadius(targetPosition, HealingWaveRadius))
-        {
-            if (target.IsDead || target.Player != caster.Player)
-                continue;
-
-            float healthPercent = 100f * target.Health / target.MaxHealth;
-            float healAmount = (100f - healthPercent) * target.MaxHealth / 4f;
-            _api.HealUnit(target, healAmount);
-        }
-    }
-
-    private void HandleUnitDied(UnitId dyingUnit, UnitId killer)
-    {
-        tileStatesByUnitId.Remove(dyingUnit.UniqueId);
-        waveUnitStatesByUnitId.Remove(dyingUnit.UniqueId);
-        waveUnitSpawnTimes.Remove(dyingUnit.UniqueId);
-        _unitInfoCache.Remove(dyingUnit.UniqueId);
-
-        if (!killer.IsValid)
-            return;
-
-        int killerPlayerIndex = ResolveRealPlayerIndex(killer.Player);
-        if (!playerStates.ContainsKey(killerPlayerIndex))
-            return;
-
-        PlayerId killerPlayer = _api.GetPlayer(killerPlayerIndex);
-        killerPlayer.SetKills(killerPlayer.GetKills() + 1);
-        killerPlayer.AdjustGold(1f);
-    }
-
-    private void HandleUnitDamaged(UnitId victim, UnitId attacker, float damage)
-    {
-        if (!attacker.IsValid)
-            return;
-
-        if (!_unitInfoCache.TryGetValue(attacker.UniqueId, out var info))
-        {
-            info = (attacker.Player, attacker.TemplateID);
-            _unitInfoCache[attacker.UniqueId] = info;
-        }
-
-        int damagingPlayerIndex = ResolveRealPlayerIndex(info.Player);
-        if (!playerStates.TryGetValue(damagingPlayerIndex, out PlayerState? playerState))
-            return;
-
-        if (!playerState.DamageDealtPerUnitTypePerWave.TryGetValue(info.TemplateId, out Dictionary<int, float>? damagePerWave))
-        {
-            damagePerWave = new Dictionary<int, float>();
-            playerState.DamageDealtPerUnitTypePerWave[info.TemplateId] = damagePerWave;
-        }
-
-        damagePerWave.TryGetValue(waveNumber, out float existingDamage);
-        damagePerWave[waveNumber] = existingDamage + damage;
-    }
-
-    private void UpdateSummaryTable()
-    {
-        _api.ClearSummaryTable();
-
-        var rankedPlayers = playerStates.Keys
-            .Select(playerIndex => (PlayerIndex: playerIndex, Kills: _api.GetPlayer(playerIndex).GetKills()))
-            .OrderByDescending(entry => entry.Kills);
-
-        foreach ((int playerIndex, int kills) in rankedPlayers)
-        {
-            string coloredPlayerName = _api.GetPlayer(playerIndex).ColoredName;
-            string topDamageBreakdown = GetTopDamageBreakdown(playerStates[playerIndex]);
-
-            _api.SetSummaryTableRow(
-                coloredPlayerName,
-                kills.ToString(),
-                topDamageBreakdown);
-        }
-    }
-
-    private void UpdateLeaderboards()
-    {
-        _api.SetLeaderboardBoard(AliveUnitsLeaderboardId, "Alive Units", true);
-        _api.ClearLeaderboardBoard(AliveUnitsLeaderboardId);
-
-        var rankedPlayers = playerStates.Keys
-            .Select(playerIndex =>
-            {
-                int proxyPlayerIndex = playerIndex + ProxyPlayerOffset;
-                int aliveCount = _api.GetUnitsOwnedByPlayer(proxyPlayerIndex).Length;
-                return (PlayerIndex: playerIndex, AliveCount: aliveCount);
-            })
-            .OrderByDescending(entry => entry.AliveCount);
-
-        foreach ((int playerIndex, int aliveCount) in rankedPlayers)
-        {
-            PlayerId player = _api.GetPlayer(playerIndex);
-            _api.AddLeaderboardBoardRow(AliveUnitsLeaderboardId, -1, string.Empty, player.Name, aliveCount.ToString());
-        }
-
-        UpdateDamageLeaderboard();
-    }
-
-    private void UpdateDamageLeaderboard()
-    {
-        _api.SetLeaderboardBoard(DamageLeaderboardId, "Damage", true);
-        _api.ClearLeaderboardBoard(DamageLeaderboardId);
-
-        foreach (KeyValuePair<int, PlayerState> playerEntry in playerStates)
-        {
-            _damageLeaderboardEntries.Clear();
-
-            foreach (KeyValuePair<string, Dictionary<int, float>> unitEntry in playerEntry.Value.DamageDealtPerUnitTypePerWave)
-            {
-                if (!unitEntry.Value.TryGetValue(waveNumber, out float damage) || damage <= 0f)
-                    continue;
-
-                _damageLeaderboardEntries.Add((string.Empty, unitEntry.Key, damage));
-            }
-
-            _damageLeaderboardEntries.Sort((left, right) => right.Damage.CompareTo(left.Damage));
-
-            string playerName = _api.GetPlayer(playerEntry.Key).Name;
-            _api.SetLeaderboardBoardGroup(DamageLeaderboardId, playerEntry.Key, playerName);
-
-            foreach ((_, string unitTypeId, float damage) in _damageLeaderboardEntries)
-            {
-                _api.AddLeaderboardBoardRow(DamageLeaderboardId, playerEntry.Key, playerName, _api.GetUnitName(unitTypeId), ((int)damage).ToString());
-            }
-        }
-    }
-
-    private string GetTopDamageBreakdown(PlayerState playerState)
-    {
-        var summaries = new List<(string UnitName, float AvgDamage)>();
-
-        foreach (KeyValuePair<string, Dictionary<int, float>> entry in playerState.DamageDealtPerUnitTypePerWave)
-        {
-            float totalDamage = 0f;
-            int wavesCounted = 0;
-
-            foreach (KeyValuePair<int, float> waveDamage in entry.Value)
-            {
-                if (waveDamage.Key == waveNumber)
-                    continue;
-
-                totalDamage += waveDamage.Value;
-                wavesCounted++;
-            }
-
-            if (wavesCounted == 0)
-                continue;
-
-            float averageDamage = totalDamage / wavesCounted;
-            string displayName = _api.GetUnitName(entry.Key);
-
-            summaries.Add((displayName, averageDamage));
-        }
-
-        if (summaries.Count == 0)
-            return "-";
-
-        var ordered = summaries.OrderByDescending(s => s.AvgDamage).Take(3);
-        return string.Join(" | ", ordered.Select(s => $"{s.UnitName}: {(int)s.AvgDamage}"));
+        _api.BroadcastMessage(message);
+        throw new InvalidOperationException(message);
     }
 }

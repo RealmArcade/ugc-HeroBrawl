@@ -2,3 +2,7 @@
 bin/
 obj/
 *.jit.elf
+MapScript.debug.json
+authority.pid
+match-outcomes.jsonl
+match-outcomes.jsonl.summary.json
