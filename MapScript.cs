@@ -25,6 +25,8 @@ public sealed class WallState
     public float YawDegrees;
     public float ExpiresAt;
     public int Slot;
+    public int VfxHandle;
+    public int ObstacleHandle;
 }
 
 public sealed class PendingEffect
@@ -86,6 +88,9 @@ public sealed class WarlockPlayerState
     public float SlowUntil;
     public float SlowPercent;
     public float RootUntil;
+    public float LastDamagedAt = -999f;
+    public float LastRecallCastAt = -999f;
+    public Vector3 LastRecallCastPosition;
     public bool HasAbility(int slot, int option) => AbilityLevel[slot * AbilityOptionCount + option] > 0;
 
     public bool HasPassive(int option) => PassiveOwned[option];
@@ -131,7 +136,6 @@ public partial class MapScript : IWasmModule
     private const float CollapseStartSeconds = 18f;
     private const float CollapseEndSeconds = 70f;
     private const float CollapseWarningSeconds = 3f;
-    private const float CollapseFinalRadius = 24f;
     private const float CollapseDamageFractionBase = 0.012f;
     private const float CollapseDamageFractionGrowth = 0.030f;
     private const float CollapseFeedbackSeconds = 1f;
@@ -167,20 +171,19 @@ public partial class MapScript : IWasmModule
     private float _nextSuddenDeathAt;
     private bool _suddenDeath;
     private bool _finished;
-    private int _bannerHandle = -1;
+    private readonly List<int> _bannerHandles = new();
+    private int _shopBannerHandle = -1;
     private float _hudClock;
     private float _statsClock;
     private float _botClock;
-    private float _collapseStartRadius = CollapseFinalRadius;
-    private float _collapseRadius = CollapseFinalRadius;
+    private float _collapseStartRadius = 24f;
+    private float _collapseRadius = 24f;
     private bool _collapseAnnounced;
     private bool _collapseWarned;
     private float _nextCollapseTickAt;
     private float _nextCollapseVisualAt;
     private int _forgeWarningMask;
 
-    private readonly Dictionary<int, UnitId[]> _booths = new();
-    private readonly Dictionary<int, int[]> _boothLabels = new();
     private readonly Dictionary<int, WarlockPlayerState> _playerStates = new();
     private readonly Dictionary<int, int> _heroSlots = new();
     private readonly List<WallState> _walls = new();
@@ -213,7 +216,7 @@ public partial class MapScript : IWasmModule
 
         StartForge(1);
 
-        _api.BroadcastMessage("Warlock: five rounds, three crowns. The lava ring closes each round and a Slag Rampart raises a wall you can walk around. Five labelled pedestals stand around your forge: buy your kit from them, then knock your rivals into the lava. A random passive is handed to every warlock each round.");
+        _api.BroadcastMessage("Warlock: five rounds, three crowns. Each round is fought on one of three arenas at random. Everyone shares the shop island during the forge; buy your kit from its five buildings, practice fighting without dying, then knock your rivals into the lava. Keys: Q W E R for abilities, A for Ember Shove, S for Move. A random passive is handed to every warlock each round.");
     }
 
     public void Update(IGameAPI api, float delta)
@@ -305,14 +308,16 @@ public partial class MapScript : IWasmModule
 
         _api.SetUnitName(hero, $"{_api.GetPlayerName(state.Slot)} the Warlock");
         _api.SetUnitInvulnerable(hero, false);
-        _api.EnableUnitAutoCombat(hero, true);
+        _api.EnableUnitAutoCombat(hero, false);
         _api.SetUnitBarVisibility(true, true, true);
         _api.SetUnitFacing(hero, _arenaCenter);
         ApplyAbilityLoadout(state);
         for (int index = 0; index < ItemIdsInOrder.Length; index++)
             if (state.Items[index]) hero.AddItem(ItemIdsInOrder[index], 1);
         ApplyHeroStats(state.Slot, true);
+        _api.SetUnitHealth(hero, hero.MaxHealth);
         _api.SetUnitMana(hero, hero.MaxMana);
+        ResetAbilityCooldowns(state);
         return hero;
     }
 
@@ -337,6 +342,12 @@ public partial class MapScript : IWasmModule
     {
         _round = round;
         _phase = WarlockPhase.Forge;
+        RestoreAllWalls();
+        ClearPending();
+        _pendingCasts.Clear();
+        _bodyPushes.Clear();
+        _heroesToUnfreeze.Clear();
+        _ventPending = false;
         _forgeClock = round == 1 ? ForgeSecondsFirst : ForgeSeconds;
         _combatClock = 0f;
         _suddenDeath = false;
@@ -373,6 +384,8 @@ public partial class MapScript : IWasmModule
             state.SlowUntil = 0f;
             state.SlowPercent = 0f;
             state.RootUntil = 0f;
+            state.LastDamagedAt = -999f;
+            state.LastRecallCastAt = -999f;
             state.PhoenixUsed = false;
             state.LastEmberUsed = false;
             state.LastEmberDrain = 0f;
@@ -384,7 +397,10 @@ public partial class MapScript : IWasmModule
             _api.SetUnitInvulnerable(state.Hero, false);
             _api.SetUnitCommandsFrozen(state.Hero, false);
             ApplyHeroStats(state.Slot, true);
+            _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
+            _api.SetUnitMana(state.Hero, state.Hero.MaxMana);
             ApplyAbilityLoadout(state);
+            ResetAbilityCooldowns(state);
 
             _api.SetPlayerCameraBounds(
                 state.Slot,
@@ -394,7 +410,7 @@ public partial class MapScript : IWasmModule
                 state.Forge.Z + ForgeCameraRadius);
             _api.PanPlayerCameraTo(state.Slot, state.Forge, 0f);
             _api.SetPlayerHudElementVisible(state.Slot, HudElement.Leaderboard, true);
-            _api.SendMessageToPlayer(state.Slot, $"Forge {round}/{RoundsToPlay}: five pedestals stand around your forge - Q, W, E and R for abilities and the crystal ITEMS pedestal. Select one to read what it sells and buy there; -buy q1, -item 4, -up q, -sell q and -ready also work. One passive is handed to you at random each round and stays with you. An ability costs {AbilityCosts[SlotQ]} gold in Q, {AbilityCosts[SlotW]} in W, {AbilityCosts[SlotE]} in E and {AbilityCosts[SlotR]} in R, and a level costs the same again. The forge closes in {_forgeClock:0} seconds.");
+            _api.SendMessageToPlayer(state.Slot, $"Forge {round}/{RoundsToPlay}: everyone shares the shop island - five buildings stand around it: Q, W, E and R sell abilities and the crystal sells items. Select one to read what it sells and buy there; -buy q1, -item 4, -up q, -sell q and -ready also work. Keys: Q W E R cast abilities, A is Ember Shove, S is Move. Practice fighting here without dying. One passive is handed to you at random each round and stays with you. An ability costs {AbilityCosts[SlotQ]} gold in Q, {AbilityCosts[SlotW]} in W, {AbilityCosts[SlotE]} in E and {AbilityCosts[SlotR]} in R, and a level costs the same again. The forge closes in {_forgeClock:0} seconds.");
         }
 
         Broadcast($"Forge {round}/{RoundsToPlay}: buy your kit. The forge closes in {_forgeClock:0} seconds.");
@@ -406,6 +422,12 @@ public partial class MapScript : IWasmModule
         if (_phase != WarlockPhase.Forge) return;
 
         _phase = WarlockPhase.Combat;
+        PickRandomArena();
+        RestoreAllWalls();
+        ClearPending();
+        _pendingCasts.Clear();
+        _bodyPushes.Clear();
+        _heroesToUnfreeze.Clear();
         _combatClock = 0f;
         _nextVentAt = _matchSeconds + 8f;
         _collapseRadius = _collapseStartRadius;
@@ -428,10 +450,26 @@ public partial class MapScript : IWasmModule
             WarlockPlayerState state = participants[index];
             if (!state.Hero.IsValid || state.Hero.IsDead) RespawnHero(state);
 
+            ClearAnchorMark(state);
+            ClearBeaconMark(state);
+            state.AnchorActive = false;
+            state.BeaconActive = false;
+            state.VeilUntil = 0f;
+            state.ColossusUntil = 0f;
+            state.ShieldUntil = 0f;
+            state.VeilAura = false;
+            state.PlateAura = false;
+            state.ShieldAmount = 0f;
+            state.ShieldReflect = 0f;
+            state.StunUntil = 0f;
+            state.SlowUntil = 0f;
+            state.SlowPercent = 0f;
+            state.RootUntil = 0f;
+            state.LastDamagedAt = -999f;
+            state.LastRecallCastAt = -999f;
+
             Vector3 position = FindArenaSpawn(index, participants.Count);
             _api.TeleportUnit(state.Hero, position);
-            _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
-            _api.SetUnitMana(state.Hero, state.Hero.MaxMana);
             _api.SetUnitInvulnerable(state.Hero, false);
             _api.SetUnitCommandsFrozen(state.Hero, false);
             _api.SetUnitFacing(state.Hero, _arenaCenter);
@@ -439,12 +477,15 @@ public partial class MapScript : IWasmModule
             _api.PanPlayerCameraTo(state.Slot, _arenaCenter, 0f);
             state.LastSafe = position;
             ApplyHeroStats(state.Slot, true);
+            _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
+            _api.SetUnitMana(state.Hero, state.Hero.MaxMana);
             ApplyAbilityLoadout(state);
+            ResetAbilityCooldowns(state);
             SendCombatStartMessage(state);
         }
 
         Broadcast("The forge closes.");
-        Broadcast($"Round {_round}: combat. Sudden death at {SuddenDeathStart:0}s.");
+        Broadcast($"Round {_round}: combat on arena {_arenaIndex + 1} of {_arenas.Count}. Sudden death at {SuddenDeathStart:0}s.");
         RefreshHud(true);
     }
 
@@ -535,7 +576,7 @@ public partial class MapScript : IWasmModule
 
         float progress = Math.Clamp(
             (_combatClock - CollapseStartSeconds) / (CollapseEndSeconds - CollapseStartSeconds), 0f, 1f);
-        _collapseRadius = _collapseStartRadius + (CollapseFinalRadius - _collapseStartRadius) * progress;
+        _collapseRadius = _collapseStartRadius + (_arenaCollapseFinalRadius - _collapseStartRadius) * progress;
 
         if (!_collapseAnnounced)
         {
@@ -797,6 +838,19 @@ public partial class MapScript : IWasmModule
         {
             if (state.Eliminated || !state.Hero.IsValid || state.Hero.IsDead) continue;
 
+            if (_phase == WarlockPhase.Forge)
+            {
+                Vector3 heroPosition = state.Hero.Position;
+                if (!_api.IsPointPassable(heroPosition.X, heroPosition.Z, PathingFlags.Ground) || !InsideShop(heroPosition))
+                {
+                    _api.TeleportUnit(state.Hero, state.Forge);
+                    _api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
+                    _api.SetUnitMana(state.Hero, state.Hero.MaxMana);
+                    ResetAbilityCooldowns(state);
+                    _api.CreateFloatingText("Practice reset", state.Forge + new Vector3(0f, 2.4f, 0f), FeedbackColor, 1.2f);
+                }
+            }
+
             if (state.SlowUntil <= _matchSeconds) state.SlowPercent = 0f;
             if (state.StunUntil <= _matchSeconds) { }
             if (state.RootUntil > 0f && _matchSeconds >= state.RootUntil)
@@ -898,9 +952,12 @@ public partial class MapScript : IWasmModule
         WarlockPlayerState? victim = StateOfUnit(victimUnit.UniqueId);
         WarlockPlayerState? attacker = StateOfUnit(attackerUnit.UniqueId);
 
+        if (_phase == WarlockPhase.Forge) return;
+
         if (victim != null && attacker != null && attacker.Slot != victim.Slot)
         {
             attacker.DamageDealt += amount;
+            victim.LastDamagedAt = _matchSeconds;
             victim.Heat = MathF.Min(200f, victim.Heat + amount * 0.35f);
 
             if (victim.HasPassive(PassiveMoltenSkin) && _matchSeconds >= victim.NextArmorFlash)
@@ -923,6 +980,21 @@ public partial class MapScript : IWasmModule
         int deadUnitId = deadUnit.UniqueId;
         WarlockPlayerState? victim = StateOfUnit(deadUnitId);
         if (victim == null || victim.Eliminated) return;
+
+        if (_phase == WarlockPhase.Forge)
+        {
+            _heroSlots.Remove(deadUnitId);
+            if (SpawnHeroAt(victim, victim.Forge).IsValid)
+            {
+                _api.SetUnitHealth(victim.Hero, victim.Hero.MaxHealth);
+                _api.SetUnitMana(victim.Hero, victim.Hero.MaxMana);
+                ResetAbilityCooldowns(victim);
+                _api.CreateFloatingText("Practice", victim.Forge + new Vector3(0f, 2.4f, 0f), FeedbackColor, 1.2f);
+                _api.SendMessageToPlayer(victim.Slot, "Practice: you cannot die in the forge. Back on your feet.");
+            }
+
+            return;
+        }
 
         WarlockPlayerState? killer = StateOfUnit(killerUnit.UniqueId);
         if (killer != null && killer.Slot != victim.Slot)
@@ -1022,11 +1094,39 @@ public partial class MapScript : IWasmModule
             return;
         }
 
-        if (text.Equals("-help", StringComparison.OrdinalIgnoreCase))
-        {
-            _api.SendMessageToPlayer(slot, "Commands: select a labelled forge pedestal to buy, or -buy q1..q5 / w1..w5 / e1..e5 / r1..r5 / p1..p5, -up q or -up q2, -item 1..8, -sell q|w|e|r|p, -ready. Every ability and passive you buy stays with you. P (Ember Shove) knocks rivals out of the arena.");
-            return;
-        }
+        		if (text.Equals("-help", StringComparison.OrdinalIgnoreCase))
+		{
+			_api.SendMessageToPlayer(slot, "Commands: select a shop building on the shared island to buy, or -buy q1..q5 / w1..w5 / e1..e5 / r1..r5, -up q or -up q2, -item 1..8, -sell q|w|e|r, -ready. One ability per family; sell it before buying another. Keys: Q W E R cast abilities, A is Ember Shove, S is Move. Passives are automatic. Practice in the forge without dying.");
+			return;
+		}
+
+		if (text.StartsWith("-testgold", StringComparison.OrdinalIgnoreCase))
+		{
+			if (!_api.CheatsEnabled)
+			{
+				_api.SendMessageToPlayer(slot, "Cheats are off. -testgold only works in a test match.");
+				return;
+			}
+
+			_api.SetPlayerGold(slot, 2000f);
+			_api.SendMessageToPlayer(slot, "Test gold set to 2000.");
+			return;
+		}
+
+		if (text.Equals("-testmana", StringComparison.OrdinalIgnoreCase))
+		{
+			if (!_api.CheatsEnabled)
+			{
+				_api.SendMessageToPlayer(slot, "Cheats are off. -testmana only works in a test match.");
+				return;
+			}
+
+			if (!state.Hero.IsValid || state.Hero.IsDead) return;
+			_api.SetUnitMana(state.Hero, state.Hero.MaxMana);
+			_api.SetUnitHealth(state.Hero, state.Hero.MaxHealth);
+			return;
+		}
+
 
         string[] parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         string command = parts[0].ToLowerInvariant();
@@ -1059,7 +1159,7 @@ public partial class MapScript : IWasmModule
                     HandleBuyCommand(state, command);
                 else if (command.Length == 2 && command[0] == 'p' && char.IsDigit(command[1]))
                     HandleBuyCommand(state, command);
-                else if (command is "-q" or "-w" or "-e" or "-r" or "-p")
+                else if (command is "-q" or "-w" or "-e" or "-r")
                     HandleUpgradeCommand(state, command.TrimStart('-'));
                 break;
         }
@@ -1074,7 +1174,7 @@ public partial class MapScript : IWasmModule
 
             _pending.RemoveAt(i);
 
-            if (_phase != pending.Phase) continue;
+            if (_phase != pending.Phase && !(_phase == WarlockPhase.Forge && pending.Phase == WarlockPhase.Combat)) continue;
             if (pending.Slot >= 0 && StateOf(pending.Slot)?.Eliminated == true) continue;
 
             pending.Action();
@@ -1090,21 +1190,35 @@ public partial class MapScript : IWasmModule
             WallState wall = _walls[i];
             if (_matchSeconds < wall.ExpiresAt) continue;
 
+            _api.RemoveRouteObstacle(wall.ObstacleHandle);
+            _api.DestroyWorldVfx(wall.VfxHandle);
             _walls.RemoveAt(i);
         }
     }
 
-    // A wall is drawn as the outline of the ground it claims, redrawn for as long as it stands, because a spawned effect
-    // can no longer be held open and taken down by the script.
+    // A wall with its own world effect stands on that. The outline of the ground it claims is redrawn only as a fallback
+    // for a wall raised while the effect pool was full.
     private void TickWallFootprints()
     {
         if (_walls.Count == 0) return;
         if (_matchSeconds < _nextWallFootprintAt) return;
 
+        bool anyFallback = false;
+        foreach (WallState wall in _walls)
+        {
+            if (wall.ExpiresAt <= _matchSeconds) continue;
+            if (wall.VfxHandle > 0) continue;
+            anyFallback = true;
+            break;
+        }
+
+        if (!anyFallback) return;
+
         _nextWallFootprintAt = _matchSeconds + WallFootprintSeconds * 0.8f;
         foreach (WallState wall in _walls)
         {
             if (wall.ExpiresAt <= _matchSeconds) continue;
+            if (wall.VfxHandle > 0) continue;
             DrawWallFootprint(wall.Center, wall.YawDegrees);
         }
     }
@@ -1214,6 +1328,12 @@ public partial class MapScript : IWasmModule
 
     private void RestoreAllWalls()
     {
+        foreach (WallState wall in _walls)
+        {
+            _api.RemoveRouteObstacle(wall.ObstacleHandle);
+            _api.DestroyWorldVfx(wall.VfxHandle);
+        }
+
         _walls.Clear();
     }
 

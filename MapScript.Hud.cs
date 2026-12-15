@@ -7,6 +7,21 @@ using Realm.Ecs;
 
 public partial class MapScript
 {
+    private const string InstructionsText =
+        "Five rounds. Three crowns win the arena.\n" +
+        "Each round is fought on one of three arenas, picked at random. Health, mana and every cooldown start fresh at the start of every forge and every round.\n" +
+        "The forge opens for 45 seconds each round on the shared shop island. Five buildings stand around it: Q, W, E and R sell abilities and the crystal ITEMS building sells items. Select one to read every card it sells - effect and price - and buy there; chat also takes -buy q1, -item 4, -up q, -sell q, then -ready. Everything you buy stays equipped. You hold one ability per family (Q, W, E, R) and one option per family; sell it before buying another.\n" +
+        "Keys follow the grid: Q W E R for the four ability families, A is Ember Shove, S is Move. You cannot attack with your hands: fight with abilities and Ember Shove.\n" +
+        "During the forge everyone shares the shop island and can practice fighting without dying: a fallen or pushed-off warlock returns to the island at full health.\n" +
+        "One passive is handed to you at random at the start of every round, free, and it stays with you for the rest of the match. No passive is ever given twice.\n" +
+        "[b]P1 Ashen Vitality[/b] +25% maximum health.\n" +
+        "[b]P2 Cinder Aura[/b] Burns nearby enemies for 6 damage every second.\n" +
+        "[b]P3 Molten Skin[/b] +2 armor and +18% knockback resistance.\n" +
+        "[b]P4 Sparkstride[/b] +1 movement speed and +0.6 mana regeneration.\n" +
+        "[b]P5 Last Ember[/b] +10% ability power and one revival a round.\n" +
+        "Your passives are listed in the Build column of the scoreboard.\n" +
+        "Every knockback feeds your heat, and heat makes the next shove longer. Lava ends the round, and the ring starts collapsing after 18 seconds.";
+
     private void ConfigureHud()
     {
         _api.SetLeaderboardBoard(ScoresBoardId, "Warlock", true);
@@ -14,10 +29,20 @@ public partial class MapScript
         _api.SetSummaryTableHeaders(new[] { "Player", "Crowns", "Kills", "Damage", "Build" });
         _api.SetUnitBarVisibility(true, true, true);
 
-        _bannerHandle = _api.CreateStaticText(string.Empty, _arenaCenter + new Vector3(0f, 16f, 0f), White, 96);
-        _api.SetStaticTextVisible(_bannerHandle, false);
+        _bannerHandles.Clear();
+        foreach (ArenaInfo arena in _arenas)
+        {
+            int handle = _api.CreateStaticText(
+                string.Empty, arena.Center + new Vector3(0f, ArenaBannerHeight, 0f), White, 96);
+            _api.SetStaticTextVisible(handle, false);
+            _bannerHandles.Add(handle);
+        }
 
-        _api.AddInstructionsSection("Warlock", "Five rounds. Three crowns win the arena.\nThe forge opens for 45 seconds each round. Five labelled pedestals stand around it: Q, W, E and R sell abilities and the crystal ITEMS pedestal sells items. Select a pedestal to read every card it sells - effect and price - and buy there; chat also takes -buy q1, -item 4, -up q, -sell q, then -ready. Everything you buy stays equipped, and every ability prints its own key on its card.\nOne passive is handed to you at random at the start of every round, free, and it stays with you for the rest of the match. No passive is ever given twice.\n[b]P1 Ashen Vitality[/b] +25% maximum health.\n[b]P2 Cinder Aura[/b] Burns nearby enemies for 6 damage every second.\n[b]P3 Molten Skin[/b] +2 armor and +18% knockback resistance.\n[b]P4 Sparkstride[/b] +1 movement speed and +0.6 mana regeneration.\n[b]P5 Last Ember[/b] +12 attack, +10% ability power and one revival a round.\nYour passives are listed in the Build column of the scoreboard.\nEvery knockback feeds your heat, and heat makes the next shove longer. Lava ends the round, and the ring starts collapsing after 40 seconds.");
+        _shopBannerHandle = _api.CreateStaticText(
+            string.Empty, _shopCenter + new Vector3(0f, ShopBannerHeight, 0f), White, 96);
+        _api.SetStaticTextVisible(_shopBannerHandle, false);
+
+        _api.AddInstructionsSection("Warlock", InstructionsText);
     }
 
     private void RefreshHud(bool force)
@@ -33,7 +58,13 @@ public partial class MapScript
 
     private void UpdateBanner()
     {
-        if (_bannerHandle < 0) return;
+        int activeHandle = _phase switch
+        {
+            WarlockPhase.Forge => _shopBannerHandle,
+            WarlockPhase.Combat => _arenaIndex >= 0 && _arenaIndex < _bannerHandles.Count ? _bannerHandles[_arenaIndex] : -1,
+            WarlockPhase.Resolution => _arenaIndex >= 0 && _arenaIndex < _bannerHandles.Count ? _bannerHandles[_arenaIndex] : -1,
+            _ => -1
+        };
 
         string text = _phase switch
         {
@@ -45,8 +76,17 @@ public partial class MapScript
             _ => "WARLOCK"
         };
 
-        _api.SetStaticText(_bannerHandle, text);
-        _api.SetStaticTextVisible(_bannerHandle, _phase != WarlockPhase.Finished);
+        foreach (int handle in _bannerHandles)
+        {
+            if (handle <= 0) continue;
+            _api.SetStaticTextVisible(handle, handle == activeHandle);
+        }
+
+        if (_shopBannerHandle > 0)
+            _api.SetStaticTextVisible(_shopBannerHandle, _shopBannerHandle == activeHandle);
+
+        if (activeHandle > 0)
+            _api.SetStaticText(activeHandle, text);
     }
 
     private void UpdateLeaderboard()

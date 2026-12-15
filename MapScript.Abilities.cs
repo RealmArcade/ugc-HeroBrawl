@@ -15,6 +15,7 @@ public partial class MapScript
     private const float MinimumAshLanceFlightSeconds = 0.15f;
     private const float RampartHalfLength = 4.5f;
     private const float RampartHalfWidth = 1f;
+    private const float RampartHeight = 3.1f;
     private const float RampartCastDistance = 10f;
     private const float RampartMinimumDistance = 2f;
     private const float ShoveVerifySeconds = 0.3f;
@@ -57,7 +58,7 @@ public partial class MapScript
 
     private void HandleSpellCast(UnitId caster, string spellId, Vector3 target, UnitId targetUnit)
     {
-        if (_phase != WarlockPhase.Combat) return;
+        if (_phase != WarlockPhase.Combat && _phase != WarlockPhase.Forge) return;
         if (!_heroSlots.TryGetValue(caster.UniqueId, out int slot)) return;
 
         WarlockPlayerState? state = StateOf(slot);
@@ -116,19 +117,19 @@ public partial class MapScript
                 CastSlagBloom(state, target, level);
                 break;
             case "cinder_anvil_fist":
-                CastAnvilFist(state, level);
+                CastAnvilFist(state, target, level);
                 break;
             case "cinder_slag_rampart":
                 CastSlagRampart(state, spellId, target, level, confirmedAimDirection);
                 break;
             case "cinder_cinder_chain":
-                CastCinderChain(state, level);
+                CastCinderChain(state, target, level);
                 break;
             case "cinder_vent_ride":
                 CastVentRide(state, target, level);
                 break;
             case "cinder_cinder_mend":
-                CastCinderMend(state, level);
+                CastCinderMend(state, target, level);
                 break;
             case "cinder_ash_veil":
                 CastAshVeil(state);
@@ -158,7 +159,7 @@ public partial class MapScript
                 CastColossus(state);
                 break;
             case "cinder_caldera_break":
-                CastCalderaBreak(state, level);
+                CastCalderaBreak(state, target, level);
                 break;
         }
     }
@@ -660,34 +661,33 @@ public partial class MapScript
 
         _api.TeleportUnit(state.Hero, point);
         float[] damage = { 12f, 18f, 24f };
-        foreach (UnitId enemy in EnemiesInRadius(origin, 4f, state.Slot))
+        foreach (UnitId enemy in EnemiesInRadius(point, 4f, state.Slot))
             DealAbilityDamage(state, enemy, damage[level - 1]);
 
-        // The scorched ground is the 4 m the step leaves behind, not the landing point: the ring is drawn where the
-        // damage is dealt, the landing gets a small mark instead of a blast it never had.
+        // The scorched ground is the 4 m where the step lands, not the point it left: the ring is drawn where the
+        // damage is dealt, and the takeoff gets a small mark instead of a blast it never had.
         _api.SpawnExpandingBurstSphere(origin, 1.2f, 12f, 0.3f, CollapseColor);
-        _api.SpawnExpandingGroundRing(origin, 4f, 18f, 0.35f, CollapseColor);
-        _api.SpawnExpandingGroundRing(point, 2.2f, 14f, 0.4f, CollapseColor);
+        _api.SpawnExpandingGroundRing(point, 4f, 18f, 0.35f, CollapseColor);
+        _api.SpawnExpandingBurstSphere(point, 1.2f, 12f, 0.3f, CollapseColor);
         _api.SpawnTargetIndicator(point, CollapseColor);
     }
 
     private void CastQuakePalm(WarlockPlayerState state, Vector3 target, int level)
     {
-        Vector3 direction = Normalize(target - state.Hero.Position);
+        Vector3 center = new(target.X, state.Hero.Position.Y, target.Z);
+        Vector3 direction = Normalize(center - state.Hero.Position);
         float[] damage = { 35f, 50f, 65f };
         float[] push = { 7f, 9f, 11f };
 
-        foreach (UnitId enemy in EnemiesInRadius(state.Hero.Position, QuakePalmRadius, state.Slot))
+        foreach (UnitId enemy in EnemiesInRadius(center, QuakePalmRadius, state.Slot))
         {
-            Vector3 offset = Normalize(enemy.Position - state.Hero.Position);
-            if (Vector3.Dot(offset, direction) < 0.35f) continue;
             DealAbilityDamage(state, enemy, damage[level - 1]);
-            ApplyKnockback(state, enemy, state.Hero.Position, push[level - 1], level);
+            ApplyKnockback(state, enemy, center, push[level - 1], level);
         }
 
-        // The wave travels the length of the cone in the direction the palm was aimed at, instead of a point passed where
-        // a direction belongs: the player sees which half of the arena the palm went into.
-        _api.SpawnGroundShockwave(state.Hero.Position, direction, QuakePalmRadius, 14f, 0.4f, CollapseColor);
+        // The wave bursts where it was aimed, and the shockwave spreads across the ground it covers.
+        _api.SpawnExpandingGroundRing(center, QuakePalmRadius, 14f, 0.4f, CollapseColor);
+        _api.SpawnGroundShockwave(center, direction, QuakePalmRadius, 14f, 0.4f, CollapseColor);
     }
 
     private void CastSlagBloom(WarlockPlayerState state, Vector3 target, int level)
@@ -714,22 +714,22 @@ public partial class MapScript
         });
     }
 
-    private void CastAnvilFist(WarlockPlayerState state, int level)
+    private void CastAnvilFist(WarlockPlayerState state, Vector3 target, int level)
     {
+        Vector3 center = new(target.X, state.Hero.Position.Y, target.Z);
         float[] damage = { 55f, 80f, 105f };
         float[] push = { 9f, 11f, 13f };
 
-        foreach (UnitId enemy in EnemiesInRadius(state.Hero.Position, AnvilFistRadius, state.Slot))
+        foreach (UnitId enemy in EnemiesInRadius(center, AnvilFistRadius, state.Slot))
         {
             DealAbilityDamage(state, enemy, damage[level - 1]);
-            ApplyKnockback(state, enemy, state.Hero.Position, push[level - 1], level);
+            ApplyKnockback(state, enemy, center, push[level - 1], level);
         }
 
-        // The fist hits everything around the caster, so the ring spreads from him. A wave given no direction always
-        // travelled the same way of the map, which pointed at a cone the punch does not have. The ring only shows the
-        // ground it covers, so a burst of the same radius is drawn over it to show the sphere the punch really fills.
-        _api.SpawnExpandingGroundRing(state.Hero.Position, AnvilFistRadius, 18f, 0.35f, CollapseColor);
-        _api.SpawnExpandingBurstSphere(state.Hero.Position, AnvilFistRadius, 20f, 0.4f, CollapseColor);
+        // The fist lands where it was aimed and hits everything around that point. The ring shows the ground it covers
+        // and a burst of the same radius is drawn over it to show the sphere the punch really fills.
+        _api.SpawnExpandingGroundRing(center, AnvilFistRadius, 18f, 0.35f, CollapseColor);
+        _api.SpawnExpandingBurstSphere(center, AnvilFistRadius, 20f, 0.4f, CollapseColor);
     }
 
     private void CastSlagRampart(WarlockPlayerState state, string spellId, Vector3 target, int level, Vector3 confirmedAimDirection)
@@ -772,11 +772,17 @@ public partial class MapScript
         Vector3[] footprint = WallFootprintSamples(center, RampartHalfLength, RampartHalfWidth, wallYaw, 0f);
         if (!WallFootprintIsOpen(center, wallYaw, footprint)) return false;
 
+        int obstacleHandle = _api.AddRouteObstacle(center.X, center.Z, RampartHalfLength, RampartHalfWidth, wallYaw, PathingFlags.Ground);
+        if (obstacleHandle == 0) return false;
+
         WallAxes(wallYaw, out _, out Vector3 widthAxis);
         float duration = RampartDuration(level);
+        Vector3 vfxSize = new(RampartHalfWidth * 2f, RampartHeight, RampartHalfLength * 2f);
 
-        // The engine no longer holds a route obstacle for the map, so the wall blocks bodies with the footprint the script
-        // already tests: a body standing in it is shoved out, and a push that meets it ends there.
+        // The wall is drawn from the world effect while it has one. If the effect pool is full the wall still holds the
+        // ground and the footprint outline is redrawn for as long as it stands.
+        int vfxHandle = _api.SpawnWorldVfx("warlock/rampart_wall", center, vfxSize, wallYaw, 0f);
+
         WallState rampart = new WallState
         {
             Center = center,
@@ -786,7 +792,9 @@ public partial class MapScript
             FootprintHalfWidth = RampartHalfWidth,
             YawDegrees = wallYaw,
             ExpiresAt = _matchSeconds + duration,
-            Slot = state.Slot
+            Slot = state.Slot,
+            VfxHandle = vfxHandle,
+            ObstacleHandle = obstacleHandle
         };
         _walls.Add(rampart);
 
@@ -914,59 +922,62 @@ public partial class MapScript
         _ => 16f
     };
 
-    private void CastCinderChain(WarlockPlayerState state, int level)
+    private void CastCinderChain(WarlockPlayerState state, Vector3 target, int level)
     {
+        Vector3 center = new(target.X, state.Hero.Position.Y, target.Z);
         float[] damage = { 25f, 35f, 45f };
-        foreach (UnitId enemy in EnemiesInRadius(state.Hero.Position, CinderChainRadius, state.Slot))
+        foreach (UnitId enemy in EnemiesInRadius(center, CinderChainRadius, state.Slot))
         {
             DealAbilityDamage(state, enemy, damage[level - 1]);
             // A link is drawn from the caster to each body before it is dragged, so a pull that moves someone from
             // outside the ring is seen to have been a chain rather than a body sliding in for no reason.
             _api.SpawnChainBeam(
                 "chain", new[] { state.Hero.Position, enemy.Position }, 0.04f, 0, 0.3f, 0.3f, CollapseColor);
-            PullToward(enemy, state.Hero.Position, 3f);
+            PullToward(enemy, center, 3f);
             ApplySlow(enemy, 0.3f, 2f);
         }
 
-        _api.SpawnExpandingGroundRing(state.Hero.Position, CinderChainRadius, 12f, 0.45f, CollapseColor);
+        _api.SpawnExpandingGroundRing(center, CinderChainRadius, 12f, 0.45f, CollapseColor);
     }
 
     private void CastVentRide(WarlockPlayerState state, Vector3 target, int level)
     {
         float[] damage = { 40f, 55f, 70f };
         Vector3 origin = state.Hero.Position;
-        Vector3 nearest = origin;
-        float best = 12f;
+        Vector3 aim = new(target.X - origin.X, 0f, target.Z - origin.Z);
+        float aimDistance = aim.Length();
+        Vector3 direction = aimDistance > 0.001f ? aim / aimDistance : new Vector3(0f, 0f, 1f);
+        float distance = MathF.Min(aimDistance, CastRangeFor("cinder_vent_ride"));
 
-        foreach (Vector3 vent in _ventPositions)
+        // The leap lands on the aimed point within its range. If that ground is blocked, it stops at the last passable
+        // step before it, so the landing never drifts away from what the aim preview showed.
+        Vector3 exit = origin;
+        for (float probe = distance; probe > 0.2f; probe -= 0.5f)
         {
-            float distance = Vector3.Distance(origin, vent);
-            if (distance >= best) continue;
-            best = distance;
-            nearest = vent;
+            Vector3 candidate = origin + direction * probe;
+            if (!_api.IsPointPassable(candidate.X, candidate.Z, PathingFlags.Ground)) continue;
+            exit = candidate;
+            break;
         }
 
-        Vector3 exit = nearest == origin ? origin + Normalize(target - origin) * 8f : nearest + Normalize(nearest - origin) * 8f;
-        if (!_api.IsPointPassable(exit.X, exit.Z, PathingFlags.Ground))
-            exit = origin;
-
         _api.TeleportUnit(state.Hero, exit);
-        foreach (UnitId enemy in EnemiesInRadius(origin, 3f, state.Slot))
+        foreach (UnitId enemy in EnemiesInRadius(exit, 3f, state.Slot))
             DealAbilityDamage(state, enemy, damage[level - 1]);
-        _api.SpawnExpandingBurstSphere(origin, 3f, 12f, 0.5f, CollapseColor);
+        _api.SpawnExpandingBurstSphere(origin, 1.2f, 12f, 0.3f, CollapseColor);
         _api.SpawnExpandingGroundRing(exit, 2.5f, 8f, 0.4f, CollapseColor);
-        _api.SpawnExpandingBurstSphere(exit, 1.6f, 12f, 0.35f, CollapseColor);
+        _api.SpawnExpandingBurstSphere(exit, 3f, 12f, 0.5f, CollapseColor);
     }
 
-    private void CastCinderMend(WarlockPlayerState state, int level)
+    private void CastCinderMend(WarlockPlayerState state, Vector3 target, int level)
     {
         float[] heal = { 0.12f, 0.16f, 0.2f };
         _api.HealUnit(state.Hero, state.Hero.MaxHealth * heal[level - 1]);
 
+        Vector3 center = new(target.X, state.Hero.Position.Y, target.Z);
         float[] damage = { 25f, 40f, 55f };
-        foreach (UnitId enemy in EnemiesInRadius(state.Hero.Position, 4f, state.Slot))
+        foreach (UnitId enemy in EnemiesInRadius(center, 4f, state.Slot))
             DealAbilityDamage(state, enemy, damage[level - 1]);
-        _api.SpawnExpandingGroundRing(state.Hero.Position, 4f, 8f, 0.6f, HealColor);
+        _api.SpawnExpandingGroundRing(center, 4f, 8f, 0.6f, HealColor);
     }
 
     private void CastAshVeil(WarlockPlayerState state)
@@ -1053,7 +1064,7 @@ public partial class MapScript
         DrawCircleTelegraph(target, AnvilCrushRadius, AnvilCrushSeconds, CollapseColor);
         // The circle says which ground will be hit; a column standing on it for the whole wind-up says the hit is coming
         // from above, which is the one thing the flat circle could not state about an anvil dropped from the sky.
-        _api.SpawnVisualEffect(AnvilFallVfxId, target, AnvilFallExtents.X * 0.5f);
+        _api.SpawnWorldVfx(AnvilFallVfxId, target, AnvilFallExtents, 0f, AnvilCrushSeconds);
         Schedule(AnvilCrushSeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
@@ -1126,25 +1137,21 @@ public partial class MapScript
         _api.SendMessageToPlayer(state.Slot, "Colossus of Slag: bigger, heavier, harder to move.");
     }
 
-    private void CastCalderaBreak(WarlockPlayerState state, int level)
+    private void CastCalderaBreak(WarlockPlayerState state, Vector3 target, int level)
     {
         int slot = state.Slot;
-        state.RootUntil = _matchSeconds + CalderaWindupSeconds;
-        _api.SetUnitCommandsFrozen(state.Hero, true);
         float[] damage = { 100f, 140f, 180f };
         float[] push = { 11f, 13f, 15f };
-        Vector3 center = state.Hero.Position;
+        Vector3 center = new(target.X, state.Hero.Position.Y, target.Z);
 
-        // The caster is rooted for the whole wind-up, so the ground the eruption will cover is drawn for as long as he
-        // cannot move: the pause is seen to be aimed at something instead of being a second and a half of nothing.
+        // The caster marks the ground from where he stands, and the ring is drawn for the whole wind-up so the delay
+        // reads as a caldera about to open instead of a second and a half of nothing.
         DrawCircleTelegraph(center, CalderaRadius, CalderaWindupSeconds, CollapseColor);
 
         Schedule(CalderaWindupSeconds, () =>
         {
             WarlockPlayerState? caster = StateOf(slot);
             if (caster == null || caster.Eliminated) return;
-            if (caster.Hero.IsValid && !caster.Hero.IsDead)
-                _api.SetUnitCommandsFrozen(caster.Hero, false);
             // The ring reaches the 8 m that was hit. It used to fade out about two metres from the centre, so the blast
             // looked smaller than the ground it actually covered.
             _api.SpawnExpandingGroundRing(center, CalderaRadius, 26f, 0.5f, CollapseColor);
@@ -1228,23 +1235,35 @@ public partial class MapScript
 
     private void ShowAnchorMark(WarlockPlayerState state)
     {
+        ClearAnchorMark(state);
         if (!state.Hero.IsValid) return;
 
-        // A spawned effect now carries its own lifetime, so the ward's mark is spawned where the ward stands and fades on
-        // its own instead of being taken down by the script.
-        _api.SpawnVisualEffect(GraveAnchorVfxId, state.AnchorPosition, AnchorMarkExtents.X * 0.5f);
+        state.AnchorMark = _api.SpawnWorldVfx(GraveAnchorVfxId, state.AnchorPosition, AnchorMarkExtents, 0f, 0f);
     }
 
-    private void ClearAnchorMark(WarlockPlayerState state) => state.AnchorMark = 0;
+    private void ClearAnchorMark(WarlockPlayerState state)
+    {
+        if (state.AnchorMark <= 0) return;
+
+        _api.DestroyWorldVfx(state.AnchorMark);
+        state.AnchorMark = 0;
+    }
 
     private void ShowBeaconMark(WarlockPlayerState state)
     {
+        ClearBeaconMark(state);
         if (!state.Hero.IsValid) return;
 
-        _api.SpawnVisualEffect(EmberBeaconVfxId, state.Beacon, BeaconMarkExtents.X * 0.5f);
+        state.BeaconMark = _api.SpawnWorldVfx(EmberBeaconVfxId, state.Beacon, BeaconMarkExtents, 0f, 0f);
     }
 
-    private void ClearBeaconMark(WarlockPlayerState state) => state.BeaconMark = 0;
+    private void ClearBeaconMark(WarlockPlayerState state)
+    {
+        if (state.BeaconMark <= 0) return;
+
+        _api.DestroyWorldVfx(state.BeaconMark);
+        state.BeaconMark = 0;
+    }
 
     private void DrawShoveCircle(Vector3 center, float duration) =>
         DrawGroundCircle(center, EmberShoveRadius, CollapseColor, duration, ShoveRingWidth, ShoveRingSegments);
@@ -1290,13 +1309,19 @@ public partial class MapScript
         "cinder_ash_lance" => 12f,
         "cinder_hook_of_slag" => 12f,
         "cinder_emberstep" => 9f,
+        "cinder_quake_palm" => 10f,
         "cinder_slag_bloom" => 10f,
+        "cinder_anvil_fist" => 9f,
         "cinder_slag_rampart" => 10f,
+        "cinder_cinder_chain" => 10f,
         "cinder_vent_ride" => 9f,
+        "cinder_cinder_mend" => 9f,
         "cinder_searing_brand" => 10f,
         "cinder_anvil_from_heaven" => 14f,
         "cinder_slag_tide" => 12f,
         "cinder_pit_answers" => 12f,
+        "cinder_caldera_break" => 12f,
+        "cinder_ember_shove" => 10f,
         _ => 0f
     };
 
@@ -1340,13 +1365,13 @@ public partial class MapScript
         Vector3 stand = target - direction * standOff;
         stand.Y = origin.Y;
 
-        if (!_api.IsPointPassable(stand.X, stand.Z, PathingFlags.Ground) || !InsideArena(stand))
+        if (!_api.IsPointPassable(stand.X, stand.Z, PathingFlags.Ground) || !InsidePlayArea(stand))
         {
             Vector3 reachable = origin;
             for (int sample = 1; sample <= 6; sample++)
             {
                 Vector3 candidate = origin + (stand - origin) * (sample / 6f);
-                if (!_api.IsPointPassable(candidate.X, candidate.Z, PathingFlags.Ground) || !InsideArena(candidate)) break;
+                if (!_api.IsPointPassable(candidate.X, candidate.Z, PathingFlags.Ground) || !InsidePlayArea(candidate)) break;
                 reachable = candidate;
             }
 
@@ -1382,7 +1407,7 @@ public partial class MapScript
             PendingCast pending = _pendingCasts[index];
             WarlockPlayerState? state = StateOf(pending.Slot);
 
-            if (state == null || state.Eliminated || _phase != WarlockPhase.Combat)
+            if (state == null || state.Eliminated || (_phase != WarlockPhase.Combat && _phase != WarlockPhase.Forge))
             {
                 _pendingCasts.RemoveAt(index);
                 continue;

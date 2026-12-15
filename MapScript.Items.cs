@@ -9,11 +9,10 @@ public partial class MapScript
 {
     private const float BaseMaxHealth = 180f;
     private const float BaseMaxMana = 120f;
-    private const float BaseDamage = 12f;
+    private const float BaseDamage = 0f;
     private const float BaseArmor = 2f;
     private const float BaseSpeed = 8.5f;
     private const float BaseManaRegen = 2f;
-    private const float LastEmberBonusDamage = 12f;
     private const float LastEmberBonusPower = 0.1f;
     private const float LastEmberDecayPerSecond = 0.01f;
 
@@ -36,8 +35,6 @@ public partial class MapScript
         if (state.Items[ItemCrucibleOrb]) maxMana += 10f;
 
         float damage = BaseDamage;
-        if (state.Items[ItemEmberEdge]) damage += 12f;
-        if (state.HasPassive(PassiveLastEmber)) damage += LastEmberBonusDamage;
 
         float armor = BaseArmor;
         if (state.Items[ItemSlagplate]) armor += 3f;
@@ -70,7 +67,5 @@ public partial class MapScript
         _api.SetUnitArmor(hero, armor);
         _api.SetUnitSpeed(hero, speed);
         _api.SetUnitScale(hero, scale);
-        _api.SetUnitRange(hero, 6f);
-        _api.SetUnitAttackSpeed(hero, 1.1f);
     }
 }

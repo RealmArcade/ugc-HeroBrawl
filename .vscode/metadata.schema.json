@@ -1506,6 +1506,16 @@
                 "description": "How close a worker has to stand to a site before it may start or continue building there.",
                 "x-realm-unit": "m"
               },
+              "HideStandardCommands": {
+                "type": "boolean",
+                "title": "HideStandardCommands",
+                "description": "Whether the command card hides the standard Stop, Hold Position, Attack and Patrol commands and keeps Move on the S slot."
+              },
+              "PublicShop": {
+                "type": "boolean",
+                "title": "PublicShop",
+                "description": "Whether any player may select this neutral building and buy its Upgrades from its command card."
+              },
               "TemplateID": {
                 "type": "string",
                 "title": "TemplateID",
@@ -1768,14 +1778,6 @@
                   },
                   "additionalProperties": false
                 }
-              },
-              "WeaponSocket": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "title": "WeaponSocket",
-                "description": "The socket this placeable fires its projectiles from, such as RightHand or Chest, or one of its own anchors by name. Left empty, projectiles leave a humanoid model from its right hand and any other model from its center."
               },
               "DespawnShader": {
                 "type": [
@@ -2096,14 +2098,6 @@
                   "$ref": "#/properties/Templates/properties/Units/items/properties/PseudoSockets/items"
                 }
               },
-              "WeaponSocket": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "title": "WeaponSocket",
-                "description": "The socket this placeable fires its projectiles from, such as RightHand or Chest, or one of its own anchors by name. Left empty, projectiles leave a humanoid model from its right hand and any other model from its center."
-              },
               "DespawnShader": {
                 "type": [
                   "string",
@@ -2343,14 +2337,6 @@
                   "description": "A named point on a placeable's model that attachments and visual effects can be parented to, for a mesh that has no real socket there.",
                   "$ref": "#/properties/Templates/properties/Units/items/properties/PseudoSockets/items"
                 }
-              },
-              "WeaponSocket": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "title": "WeaponSocket",
-                "description": "The socket this placeable fires its projectiles from, such as RightHand or Chest, or one of its own anchors by name. Left empty, projectiles leave a humanoid model from its right hand and any other model from its center."
               },
               "DespawnShader": {
                 "type": [
@@ -2595,6 +2581,53 @@
                 "title": "AreaOfEffectRadius",
                 "description": "The radius around the point the ability is aimed at inside which it lands.",
                 "x-realm-unit": "m"
+              },
+              "Preview": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "title": "Preview",
+                "description": "What the client draws while this ability is aimed: its reach and the shape of its footprint. Presentation only, so the authority never reads it and no cast is accepted or refused because of it.",
+                "properties": {
+                  "Range": {
+                    "type": "number",
+                    "title": "Range",
+                    "description": "How far from the caster the client draws this ability's reach, in metres. Zero draws no reach ring.",
+                    "x-realm-unit": "m"
+                  },
+                  "Length": {
+                    "type": "number",
+                    "title": "Length",
+                    "description": "The length of a rectangular footprint, in metres. Zero draws the circular area the ability's effect radius already states.",
+                    "x-realm-unit": "m"
+                  },
+                  "Width": {
+                    "type": "number",
+                    "title": "Width",
+                    "description": "The width of a rectangular footprint, in metres, before it is turned.",
+                    "x-realm-unit": "m"
+                  },
+                  "YawDegrees": {
+                    "type": "number",
+                    "title": "YawDegrees",
+                    "description": "How far the footprint's own length is turned from the aim direction, in degrees. Ninety lies the length across the aim, which is how a wall stands.",
+                    "x-realm-unit": "°"
+                  },
+                  "MaxDistance": {
+                    "type": "number",
+                    "title": "MaxDistance",
+                    "description": "The furthest the footprint's centre may sit from the caster, in metres. Zero keeps it under the cursor.",
+                    "x-realm-unit": "m"
+                  },
+                  "MinDistance": {
+                    "type": "number",
+                    "title": "MinDistance",
+                    "description": "The closest the footprint's centre may sit to the caster, in metres. A cursor nearer than this draws no footprint, because the ability refuses to put anything there. Zero leaves no near limit.",
+                    "x-realm-unit": "m"
+                  }
+                },
+                "additionalProperties": false
               },
               "Effects": {
                 "type": [
@@ -2890,23 +2923,6 @@
                 "title": "ProjectileSpeed",
                 "description": "How fast the projectile travels. Zero hits its target immediately.",
                 "x-realm-unit": "m/s"
-              },
-              "DefeatMode": {
-                "type": "integer",
-                "title": "DefeatMode",
-                "description": "Homing follows the target and hits it wherever it stands on landing; SkillShot flies to the target's position at the moment of firing, so it hits only a unit still standing there.",
-                "minimum": 0,
-                "maximum": 1,
-                "x-realm-enum-labels": [
-                  {
-                    "value": 0,
-                    "label": "Homing"
-                  },
-                  {
-                    "value": 1,
-                    "label": "SkillShot"
-                  }
-                ]
               },
               "VisualEffect": {
                 "type": [
@@ -4217,6 +4233,10 @@
                   {
                     "value": 12,
                     "label": "ParticleSystem"
+                  },
+                  {
+                    "value": 13,
+                    "label": "Wall"
                   }
                 ]
               },
@@ -6458,6 +6478,10 @@
                         {
                           "value": 12,
                           "label": "ParticleSystem"
+                        },
+                        {
+                          "value": 13,
+                          "label": "Wall"
                         }
                       ]
                     },

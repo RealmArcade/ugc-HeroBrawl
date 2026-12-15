@@ -380,110 +380,6 @@
       "Scale": 3.25
     },
     {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -82.942474,
-      "PosY": 3.0052595,
-      "PosZ": -86.63045,
-      "RotationY": 149.99998,
-      "Scale": 1.2
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -78.85204,
-      "PosY": 3.0052595,
-      "PosZ": -89.29792,
-      "RotationY": 149.99998,
-      "Scale": 2.95
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -98.85056,
-      "PosY": 3.0323386,
-      "PosZ": -64.220085,
-      "RotationY": 149.99998,
-      "Scale": 1.25
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -101.388435,
-      "PosY": 3.0020504,
-      "PosZ": -67.71402,
-      "RotationY": 0,
-      "Scale": 1.65
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -55.571712,
-      "PosY": 3,
-      "PosZ": -72.65238,
-      "RotationY": 0,
-      "Scale": 1.65
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -57.123024,
-      "PosY": 3.0003598,
-      "PosZ": -67.68796,
-      "RotationY": 149.99998,
-      "Scale": 3.25
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -100.7574,
-      "PosY": 3.000478,
-      "PosZ": -60.181747,
-      "RotationY": 0,
-      "Scale": 1.65
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -104.42058,
-      "PosY": 3,
-      "PosZ": -64.28509,
-      "RotationY": 0,
-      "Scale": 3.5
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -51.838745,
-      "PosY": 3,
-      "PosZ": -71.1925,
-      "RotationY": 0,
-      "Scale": 1.65
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -51.65277,
-      "PosY": 3,
-      "PosZ": -67.53245,
-      "RotationY": 149.99998,
-      "Scale": 1.25
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -74.96364,
-      "PosY": 3,
-      "PosZ": -47.3679,
-      "RotationY": 149.99998,
-      "Scale": 1.75
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -81.44743,
-      "PosY": 3,
-      "PosZ": -45.519825,
-      "RotationY": 149.99998,
-      "Scale": 1.75
-    },
-    {
-      "TemplateId": "dark_rock_spire",
-      "PosX": -76.97807,
-      "PosY": 3,
-      "PosZ": -41.99746,
-      "RotationY": 149.99998,
-      "Scale": 3.35
-    },
-    {
       "TemplateId": "fantasy_house",
       "PosX": 20.267225,
       "PosY": 3,
@@ -514,54 +410,6 @@
       "PosZ": -15.282276,
       "RotationY": 0,
       "Scale": 1.75
-    },
-    {
-      "TemplateId": "fantasy_house",
-      "PosX": 48.607338,
-      "PosY": 3,
-      "PosZ": -70.809074,
-      "RotationY": 45,
-      "Scale": 2.4
-    },
-    {
-      "TemplateId": "fantasy_house",
-      "PosX": 51.20776,
-      "PosY": 3.0016046,
-      "PosZ": -75.91742,
-      "RotationY": 224.99997,
-      "Scale": 1.8000002
-    },
-    {
-      "TemplateId": "fantasy_house",
-      "PosX": 105.18615,
-      "PosY": 3.0110111,
-      "PosZ": -52.30795,
-      "RotationY": 15,
-      "Scale": 1.75
-    },
-    {
-      "TemplateId": "fantasy_house",
-      "PosX": 108.03145,
-      "PosY": 3.0051298,
-      "PosZ": -78.91609,
-      "RotationY": 0,
-      "Scale": 1.75
-    },
-    {
-      "TemplateId": "fantasy_house",
-      "PosX": 109.60679,
-      "PosY": 3,
-      "PosZ": -49.24909,
-      "RotationY": 209.99997,
-      "Scale": 2.4
-    },
-    {
-      "TemplateId": "fantasy_house",
-      "PosX": 112.76401,
-      "PosY": 3,
-      "PosZ": -77.675995,
-      "RotationY": 314.99994,
-      "Scale": 2.4
     },
     {
       "TemplateId": "fantasy_house",
@@ -613,22 +461,6 @@
     },
     {
       "TemplateId": "half_timbered_house",
-      "PosX": 65.941795,
-      "PosY": 3,
-      "PosZ": -88.95042,
-      "RotationY": 45,
-      "Scale": 3.4
-    },
-    {
-      "TemplateId": "half_timbered_house",
-      "PosX": 101.802246,
-      "PosY": 3,
-      "PosZ": -84.2769,
-      "RotationY": 0,
-      "Scale": 3.4
-    },
-    {
-      "TemplateId": "half_timbered_house",
       "PosX": 128.87738,
       "PosY": 3,
       "PosZ": -10.059456,
@@ -642,14 +474,6 @@
       "PosZ": -108.05788,
       "RotationY": 314.99994,
       "Scale": 3.4
-    },
-    {
-      "TemplateId": "obelisk_3d_model",
-      "PosX": -78.871155,
-      "PosY": 2.851405,
-      "PosZ": -63.59654,
-      "RotationY": 149.99998,
-      "Scale": 5
     },
     {
       "TemplateId": "ornate_chest",
@@ -805,14 +629,6 @@
     },
     {
       "TemplateId": "stone_tower_5",
-      "PosX": 81.979095,
-      "PosY": 3.7832217,
-      "PosZ": -104.741104,
-      "RotationY": 0,
-      "Scale": 2.3
-    },
-    {
-      "TemplateId": "stone_tower_5",
       "PosX": 83.26448,
       "PosY": 3.0554376,
       "PosZ": -22.503054,
@@ -826,38 +642,6 @@
       "PosZ": -63.23324,
       "RotationY": 270,
       "Scale": 2.3
-    },
-    {
-      "TemplateId": "stone_water_well",
-      "PosX": 55.278423,
-      "PosY": 2.8547678,
-      "PosZ": -68.478935,
-      "RotationY": 60,
-      "Scale": 1.7
-    },
-    {
-      "TemplateId": "stone_water_well",
-      "PosX": 101.84036,
-      "PosY": 3.4026296,
-      "PosZ": -47.552734,
-      "RotationY": 120,
-      "Scale": 1.7
-    },
-    {
-      "TemplateId": "stone_water_well",
-      "PosX": 104.84258,
-      "PosY": 2.9903493,
-      "PosZ": -74.366516,
-      "RotationY": 180,
-      "Scale": 1.7
-    },
-    {
-      "TemplateId": "vine_wrapped_obelisk",
-      "PosX": 82.395424,
-      "PosY": 3,
-      "PosZ": -64.75105,
-      "RotationY": 0,
-      "Scale": 4
     }
   ],
   "Decals": [],
@@ -877,138 +661,75 @@
       "MaxZ": 144
     },
     {
-      "Name": "warlock_forge_1",
-      "MinX": -79.5,
-      "MinZ": -67.5,
-      "MaxX": -78.5,
-      "MaxZ": -66.5
+      "Name": "warlock_arena_2",
+      "MinX": -119,
+      "MinZ": -107,
+      "MaxX": -39,
+      "MaxZ": -27
     },
     {
-      "Name": "warlock_forge_10",
-      "MinX": 136.5,
-      "MinZ": -15.5,
-      "MaxX": 137.5,
-      "MaxZ": -14.5
+      "Name": "warlock_arena_3",
+      "MinX": 41,
+      "MinZ": -107,
+      "MaxX": 121,
+      "MaxZ": -27
     },
     {
-      "Name": "warlock_forge_11",
-      "MinX": 16.5,
-      "MinZ": -27.5,
-      "MaxX": 17.5,
-      "MaxZ": -26.5
-    },
-    {
-      "Name": "warlock_forge_12",
-      "MinX": 80.5,
-      "MinZ": -111.5,
-      "MaxX": 81.5,
-      "MaxZ": -110.5
-    },
-    {
-      "Name": "warlock_forge_2",
-      "MinX": -107.5,
-      "MinZ": -119.5,
-      "MaxX": -106.5,
-      "MaxZ": -118.5
-    },
-    {
-      "Name": "warlock_forge_3",
-      "MinX": -51.5,
-      "MinZ": -119.5,
-      "MaxX": -50.5,
-      "MaxZ": -118.5
-    },
-    {
-      "Name": "warlock_forge_4",
-      "MinX": -55.5,
-      "MinZ": -47.5,
-      "MaxX": -54.5,
-      "MaxZ": -46.5
-    },
-    {
-      "Name": "warlock_forge_5",
-      "MinX": -123.5,
-      "MinZ": -95.5,
-      "MaxX": -122.5,
-      "MaxZ": -94.5
-    },
-    {
-      "Name": "warlock_forge_6",
-      "MinX": -99.5,
-      "MinZ": -47.5,
-      "MaxX": -98.5,
-      "MaxZ": -46.5
-    },
-    {
-      "Name": "warlock_forge_7",
-      "MinX": 80.5,
-      "MinZ": -67.5,
-      "MaxX": 81.5,
-      "MaxZ": -66.5
-    },
-    {
-      "Name": "warlock_forge_8",
-      "MinX": 140.5,
-      "MinZ": -119.5,
-      "MaxX": 141.5,
-      "MaxZ": -118.5
-    },
-    {
-      "Name": "warlock_forge_9",
-      "MinX": 20.5,
-      "MinZ": -115.5,
-      "MaxX": 21.5,
-      "MaxZ": -114.5
+      "Name": "warlock_shop",
+      "MinX": -14,
+      "MinZ": -10,
+      "MaxX": 14,
+      "MaxZ": 18
     }
   ],
   "SpawnAnchors": [
     {
       "Player": 1,
-      "CoordinateName": "warlock_forge_1"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 2,
-      "CoordinateName": "warlock_forge_2"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 3,
-      "CoordinateName": "warlock_forge_3"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 4,
-      "CoordinateName": "warlock_forge_4"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 5,
-      "CoordinateName": "warlock_forge_5"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 6,
-      "CoordinateName": "warlock_forge_6"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 7,
-      "CoordinateName": "warlock_forge_7"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 8,
-      "CoordinateName": "warlock_forge_8"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 9,
-      "CoordinateName": "warlock_forge_9"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 10,
-      "CoordinateName": "warlock_forge_10"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 11,
-      "CoordinateName": "warlock_forge_11"
+      "CoordinateName": "warlock_shop"
     },
     {
       "Player": 12,
-      "CoordinateName": "warlock_forge_12"
+      "CoordinateName": "warlock_shop"
     }
   ]
 }

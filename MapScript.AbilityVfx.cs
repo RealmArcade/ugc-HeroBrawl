@@ -8,6 +8,7 @@ using Realm.MapAPI;
 public partial class MapScript
 {
     private const float AbilityEffectMinScale = 0.4f;
+    private const float AbilityImpactMinSeconds = 0.35f;
     private const float TelegraphRingWidth = 0.25f;
     private const int TelegraphRingSegments = 32;
     private const float PassiveFlashSeconds = 0.5f;
@@ -67,18 +68,15 @@ public partial class MapScript
                 PlaySound(EmberstepSound, target);
                 break;
             case "cinder_quake_palm":
-            {
-                Vector3 at = Vector3.Lerp(hero, target, 0.5f);
-                SpawnImpact(VfxIds.QuakePalm, at, 1.6f, 1.4f, 0.5f);
-                PlaySound(QuakePalmSound, at);
+                SpawnImpact(VfxIds.QuakePalm, target, 1.6f, 1.4f, 0.5f);
+                PlaySound(QuakePalmSound, target);
                 break;
-            }
             case "cinder_slag_bloom":
                 SpawnFloorMark(VfxIds.SlagBloom, target, 1.5f, 0.9f, yaw);
                 break;
             case "cinder_anvil_fist":
-                SpawnImpact(VfxIds.AnvilFist, hero, 1.1f, 1.8f, 0.35f);
-                PlaySound(AnvilFistSound, hero);
+                SpawnImpact(VfxIds.AnvilFist, target, 1.1f, 1.8f, 0.35f);
+                PlaySound(AnvilFistSound, target);
                 break;
             case "cinder_slag_rampart":
             {
@@ -87,8 +85,8 @@ public partial class MapScript
                 break;
             }
             case "cinder_cinder_chain":
-                SpawnImpact(VfxIds.CinderChain, hero, 1.8f, 1.2f, 0.6f);
-                PlaySound(CinderChainSound, hero);
+                SpawnImpact(VfxIds.CinderChain, target, 1.8f, 1.2f, 0.6f);
+                PlaySound(CinderChainSound, target);
                 break;
             case "cinder_vent_ride":
                 SpawnImpact(VfxIds.VentRide, hero, 1.6f, 2.4f, 0.8f);
@@ -130,8 +128,8 @@ public partial class MapScript
                 PlaySound(ColossusSound, hero);
                 break;
             case "cinder_caldera_break":
-                SpawnImpact(VfxIds.CalderaBreak, hero, 2.2f, 2.6f, 1.5f);
-                PlaySound(CalderaBreakSound, hero);
+                SpawnImpact(VfxIds.CalderaBreak, target, 2.2f, 2.6f, 1.5f);
+                PlaySound(CalderaBreakSound, target);
                 break;
             case "cinder_ember_shove":
                 SpawnImpact(VfxIds.QuakePalm, target, 1.4f, 1.2f, 0.9f);
@@ -164,25 +162,24 @@ public partial class MapScript
         PlaySound(soundId, at);
     }
 
-    // A spawned effect now carries its own lifetime, so an impact states only where it stands and how wide it is. The
-    // height and the seconds a call site still passes described the old world effect and are no longer read.
     private void SpawnImpact(string vfxId, Vector3 position, float radius, float height, float seconds) =>
-        _api.SpawnVisualEffect(vfxId, position, MathF.Max(radius, AbilityEffectMinScale));
+        _api.SpawnWorldVfx(
+            vfxId,
+            position,
+            new Vector3(MathF.Max(radius, AbilityEffectMinScale) * 2f, height, MathF.Max(radius, AbilityEffectMinScale) * 2f),
+            0f,
+            MathF.Max(seconds, AbilityImpactMinSeconds));
 
     private void SpawnFloorMark(string vfxId, Vector3 position, float radius, float seconds, float yawDegrees) =>
-        _api.SpawnVisualEffect(vfxId, position, MathF.Max(radius, AbilityEffectMinScale));
+        _api.SpawnGroundDecal(vfxId, position, new Vector3(radius * 2f, 1f, radius * 2f), yawDegrees, seconds);
 
-    // A cast sound is now stated on the ability template as CastSound, which the engine plays on the cast itself. A map
-    // can no longer play a positional sound of its own, so this stays empty and the template carries the sound.
-    private void PlaySound(string soundId, Vector3 position)
-    {
-    }
+    private void PlaySound(string soundId, Vector3 position) => _api.PlaySoundAt(soundId, position);
 
     private void DrawLineTelegraph(Vector3 from, Vector3 to, float width, float seconds, Vector3 color) =>
-        _api.DrawLineOnTerrain(new Vector2(from.X, from.Z), new Vector2(to.X, to.Z), color, seconds, width);
+        _api.DrawCastTelegraph(CastTelegraphShape.Line, from, to, width, seconds, color);
 
     private void DrawCircleTelegraph(Vector3 center, float radius, float seconds, Vector3 color) =>
-        DrawGroundCircle(center, radius, color, seconds, TelegraphRingWidth, TelegraphRingSegments);
+        _api.DrawCastTelegraph(CastTelegraphShape.Circle, center, center, radius, seconds, color);
 
     private static float YawDegrees(Vector3 from, Vector3 to)
     {

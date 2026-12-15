@@ -30,7 +30,7 @@ public partial class MapScript
     private const int ItemPhoenixEmber = 7;
 
     private const string EmberShoveAbilityId = "ability/cinder_ember_shove";
-    private const float EmberShoveManaCost = 14f;
+    private const float EmberShoveManaCost = 10f;
 
     private static readonly string[][] SlotAbilityIds =
     {
@@ -107,7 +107,7 @@ public partial class MapScript
         "Burns nearby enemies: 6 damage per second.",
         "+2 armor, +18% knockback resistance.",
         "+1 move speed, +0.6 mana regeneration.",
-        "+12 attack, +10% ability power, 1 revival per round."
+        "+10% ability power, 1 revival per round."
     };
 
     private const float PassiveGrantNoticeDelay = 2.5f;
@@ -115,19 +115,21 @@ public partial class MapScript
     private const string PassiveCombatHeader = "Your passive:";
     private const string CombatStartLine = "Fight. The lava is the only line that matters.";
     private const string KitHeader = "Fight with:";
-    private const string KitEmpty = "no ability bought yet - P shoves.";
+    private const string KitEmpty = "no ability bought yet - A shoves.";
 
     private static readonly int[] AbilityCosts = { 153, 160, 173, 200 };
 
-    private static readonly string[] AbilityHotkeys =
+    private static readonly float[][] AbilityCooldowns =
     {
-        "S", "D", "F", "G", "H",
-        "Z", "X", "C", "V", "B",
-        "T", "Y", "U", "I", "O",
-        "J", "K", "L", "N", "M"
+        new[] { 3f, 3f, 3f, 3f, 3f },
+        new[] { 5f, 5f, 5f, 5f, 5f },
+        new[] { 7f, 7f, 7f, 7f, 4f },
+        new[] { 10f, 10f, 9f, 12f, 12f }
     };
 
-    private const string EmberShoveHotkey = "P";
+    private const float EmberShoveCooldown = 2f;
+
+    private float CooldownFor(int slot, int option) => AbilityCooldowns[slot][option];
 
     private static readonly string[] ItemIdsInOrder =
     {
@@ -156,6 +158,8 @@ public partial class MapScript
     };
 
     private static char SlotKey(int slot) => "qwer"[slot];
+
+    private static string AbilityKeyLabel(int slot) => char.ToUpperInvariant(SlotKey(slot)).ToString();
 
     private static int AbilityKey(int slot, int option) => slot * SlotOptionCount + option;
 
@@ -187,12 +191,12 @@ public partial class MapScript
             {
                 string abilityId = SlotAbilityIds[slot][index];
                 _api.AddUnitTypeAbility(UnitIds.ArcaneScholar, abilityId);
-                _api.SetAbilityHotkey(abilityId, AbilityHotkeys[slot * SlotOptionCount + index]);
+                _api.SetAbilityGridPosition(abilityId, slot, 0);
             }
         }
 
         _api.AddUnitTypeAbility(UnitIds.ArcaneScholar, EmberShoveAbilityId);
-        _api.SetAbilityHotkey(EmberShoveAbilityId, EmberShoveHotkey);
+        _api.SetAbilityGridPosition(EmberShoveAbilityId, 0, 1);
     }
 
     private void ApplyAbilityLoadout(WarlockPlayerState state)
@@ -234,10 +238,10 @@ public partial class MapScript
 
     private static float ManaCostFor(int slot, int level) => slot switch
     {
-        SlotQ => 22f + level * 3f,
-        SlotW => 28f + level * 4f,
-        SlotE => 26f + level * 4f,
-        _ => 52f + level * 6f
+        SlotQ => 14f + level * 2f,
+        SlotW => 18f + level * 3f,
+        SlotE => 16f + level * 3f,
+        _ => 32f + level * 4f
     };
 
     private void ReconcileShop()
@@ -310,13 +314,25 @@ public partial class MapScript
                     continue;
                 }
 
+                if (FamilyHasOtherOption(state, slot, option))
+                {
+                    int refund = engineLevel * AbilityCosts[slot];
+                    _api.SetPlayerTechLevel(state.Slot, upgradeId, 0);
+                    AddGold(state, refund);
+                    int ownedOption = state.AbilityLast[slot] >= 0 ? state.AbilityLast[slot] : LastOwnedOption(state, slot);
+                    _api.SendMessageToPlayer(
+                        state.Slot,
+                        $"{AbilityKeyLabel(slot)} already holds {AbilityLabel(state.Slot, slot, ownedOption)}. Refunded {refund} gold - sell it with -sell {SlotKey(slot)} to buy another option.");
+                    continue;
+                }
+
                 state.AbilityLevel[key] = engineLevel;
                 state.AbilitySpent[key] = AbilityCosts[slot] * engineLevel;
                 state.AbilityLast[slot] = option;
                 loadoutChanged = true;
                 _api.SendMessageToPlayer(
                     state.Slot,
-                    $"Bought {AbilityLabel(state.Slot, slot, option)} for {SlotKey(slot)}{option + 1} - {AbilityCosts[slot]} gold.");
+                    $"Bought {AbilityLabel(state.Slot, slot, option)} on {AbilityKeyLabel(slot)} - {AbilityCosts[slot]} gold. Press {AbilityKeyLabel(slot)} to cast it.");
             }
         }
 
@@ -402,8 +418,7 @@ public partial class MapScript
                 int level = state.AbilityLevel[AbilityKey(slot, option)];
                 if (level <= 0) continue;
 
-                string hotkey = AbilityHotkeys[AbilityKey(slot, option)];
-                kit += $"{char.ToUpperInvariant(SlotKey(slot))}{option + 1} {AbilityLabel(state.Slot, slot, option)} {level}/{MaxAbilityLevel} [{hotkey}], ";
+                kit += $"{AbilityKeyLabel(slot)}{option + 1} {AbilityLabel(state.Slot, slot, option)} {level}/{MaxAbilityLevel} [{AbilityKeyLabel(slot)}], ";
             }
         }
 
@@ -495,6 +510,15 @@ public partial class MapScript
             return true;
         }
 
+        if (FamilyHasOtherOption(state, slot, option))
+        {
+            int ownedOption = state.AbilityLast[slot] >= 0 ? state.AbilityLast[slot] : LastOwnedOption(state, slot);
+            _api.SendMessageToPlayer(
+                state.Slot,
+                $"{AbilityKeyLabel(slot)} already holds {AbilityLabel(state.Slot, slot, ownedOption)}. Sell it with -sell {SlotKey(slot)} to buy another option.");
+            return false;
+        }
+
         int cost = AbilityCosts[slot];
         if (GoldOf(state) < cost)
         {
@@ -514,7 +538,7 @@ public partial class MapScript
         ApplyAbilityLoadout(state);
         _api.SendMessageToPlayer(
             state.Slot,
-            $"Bought {AbilityLabel(state.Slot, slot, option)} on {SlotKey(slot)}{option + 1} - {cost} gold, level 1 of {MaxAbilityLevel}. Press {AbilityHotkeys[AbilityKey(slot, option)]} to cast it; -up {SlotKey(slot)}{option + 1} levels it up for {cost} more.");
+            $"Bought {AbilityLabel(state.Slot, slot, option)} on {AbilityKeyLabel(slot)} - {cost} gold, level 1 of {MaxAbilityLevel}. Press {AbilityKeyLabel(slot)} to cast it; -up {SlotKey(slot)}{option + 1} levels it up for {cost} more.");
         return true;
     }
 
@@ -698,5 +722,28 @@ public partial class MapScript
         for (int option = SlotOptionCount - 1; option >= 0; option--)
             if (state.HasAbility(slot, option)) return option;
         return -1;
+    }
+
+    private static bool FamilyHasOtherOption(WarlockPlayerState state, int slot, int option)
+    {
+        for (int other = 0; other < SlotOptionCount; other++)
+        {
+            if (other == option) continue;
+            if (state.HasAbility(slot, other)) return true;
+        }
+
+        return false;
+    }
+
+    private void ResetAbilityCooldowns(WarlockPlayerState state)
+    {
+        if (!state.Hero.IsValid || state.Hero.IsDead) return;
+
+        _api.SetAbilityCooldown(state.Hero, EmberShoveAbilityId, 0f);
+        for (int slot = 0; slot < SlotAbilityIds.Length; slot++)
+        {
+            for (int option = 0; option < SlotOptionCount; option++)
+                _api.SetAbilityCooldown(state.Hero, SlotAbilityIds[slot][option], 0f);
+        }
     }
 }
