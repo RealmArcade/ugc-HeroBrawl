@@ -32,6 +32,8 @@ public partial class MapScript
     private const string EmberShoveAbilityId = "ability/cinder_ember_shove";
     private const float EmberShoveManaCost = 14f;
 
+    private static readonly int[] ManaOnly = { (int)AbilityResource.Mana };
+
     private static readonly string[][] SlotAbilityIds =
     {
         new[]
@@ -207,12 +209,13 @@ public partial class MapScript
                 bool equipped = state.HasAbility(slot, option);
                 _api.SetAbilityState(state.Hero, abilityId, !equipped, !equipped);
                 if (equipped)
-                    _api.SetAbilityManaCost(state.Hero, abilityId, ManaCostFor(slot, state.AbilityLevel[AbilityKey(slot, option)]));
+                    _api.SetAbilityCosts(state.Hero, abilityId, ManaOnly,
+                        new[] { ManaCostFor(slot, state.AbilityLevel[AbilityKey(slot, option)]) });
             }
         }
 
         _api.SetAbilityState(state.Hero, EmberShoveAbilityId, false, false);
-        _api.SetAbilityManaCost(state.Hero, EmberShoveAbilityId, EmberShoveManaCost);
+        _api.SetAbilityCosts(state.Hero, EmberShoveAbilityId, ManaOnly, new[] { EmberShoveManaCost });
 
         foreach (string abilityId in _api.GetUnitTypeAbilities(UnitIds.ArcaneScholar))
         {

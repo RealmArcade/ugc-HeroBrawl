@@ -6,3 +6,4 @@ MapScript.debug.json
 authority.pid
 match-outcomes.jsonl
 match-outcomes.jsonl.summary.json
+__pycache__/
