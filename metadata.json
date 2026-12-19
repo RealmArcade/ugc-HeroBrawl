@@ -4,8 +4,8 @@
   "EngineGeneration": 1,
   "Strings": {},
   "MapProperties": {
-    "MapName": "warlock",
-    "MapDescription": null,
+    "MapName": "Hero Brawl",
+    "MapDescription": "Combat Arena",
     "Author": null,
     "DiscordServerInviteLink": null,
     "SuggestedPlayers": null,
@@ -23,7 +23,7 @@
     "CameraBoundsTop": -160,
     "CameraBoundsBottom": 160,
     "SkyboxPath": null,
-    "GrassVisibilityRange": null,
+    "GrassVisibilityRange": 320,
     "LoadingImage": null,
     "LoadingMusic": null,
     "LoadingTitle": null,
@@ -32,9 +32,9 @@
     "HowToPlayObjective": null,
     "Version": "1.0.0",
     "Changelog": null,
-    "PlayerSlots": null,
-    "Teams": null,
-    "Tags": null,
+    "Tags": [
+      "Arena"
+    ],
     "MapType": null,
     "TestAiPlayerCount": 1,
     "TestRandomizeSlots": false,
@@ -20541,5 +20541,10 @@
       "Attribution_ImportedFromMap": null
     }
   },
-  "gdshader": {}
+  "gdshader": {},
+  "Contributors": [
+    "speige"
+  ],
+  "Attributions": [],
+  "EngineVersion": "0.0.1_Alpha"
 }

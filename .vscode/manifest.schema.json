@@ -9,7 +9,7 @@
     "MapName": {
       "type": "string",
       "title": "MapName",
-      "description": "The name the map is published and downloaded under."
+      "description": "The name the map is published and downloaded under. It must use only ASCII characters."
     },
     "Author": {
       "type": "string",
@@ -51,17 +51,6 @@
         ]
       }
     },
-    "GreenlitReferences": {
-      "type": "array",
-      "title": "GreenlitReferences",
-      "description": "The maps this map's publication was greenlit from, kept so a derived release can be traced back.",
-      "items": {
-        "type": [
-          "string",
-          "null"
-        ]
-      }
-    },
     "Attribution_SourceMap": {
       "type": "array",
       "title": "Attribution_SourceMap",
@@ -77,6 +66,14 @@
       "type": "boolean",
       "title": "IsTestVersion",
       "description": "Whether this publication is a test build, which is kept out of the public listing."
+    },
+    "author_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "title": "author_key",
+      "description": "The public key of the author that signed this manifest."
     },
     "Assets": {
       "type": [

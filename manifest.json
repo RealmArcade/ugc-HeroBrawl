@@ -1,11 +1,10 @@
 {
   "MapName": "Hero Brawl",
-  "Author": "Realm",
+  "Author": "speige",
   "Version": "1.0.0",
   "Description": "",
   "Tags": [],
   "Maintainers": [],
-  "GreenlitReferences": [],
   "Attribution_SourceMap": [],
   "IsTestVersion": false,
   "Assets": {
@@ -563,7 +562,7 @@
       "frost_shard_trail.rtex": "d557bbe2cdcb6b3ada124e4f39ccdb780999587fa99e89e6a493cab44d688cc5",
       "magma_flow_streak.rtex": "d470eb41e5fcbc7536798f0e292f29899e53391a458adad2eb3bda7a68edd764"
     },
-    "Shader": {},
+    "Shader": null,
     "Skybox": {
       "jade_shrine.rtex": "128fbaed7adbb0d6fd54edb36808fcc3991b478a927e144323d7896cae71c93e",
       "star_reach.rtex": "9c7fb6d80ea74d61b11cfc9ccddf072aa187c80cd4ac46b3d16ff3a83c1e2790"
@@ -1085,6 +1084,49 @@
       "crystal_lattice_shard_bloom.rtex": "40c9e278a120ada6aa4a32c90725d4b9a61c2e79bbfb52a2b30dc837c622f89a",
       "cross_quads_void.rtex": "f77a3c907e3374aebbf853af1cd096267c98a88675ea0ada48aaf2b3cee7491c",
       "cross_quads_force_quad.rtex": "28277306b1b4b09574a3474d0f41e09f54159d5a7bc33af5c5b0df7a73108a21"
+    },
+    "Other": {
+      ".gitignore": "0cdca9649f92538637a52f443eb5549ce324cc16e637479a71c57de434365229",
+      "AGENTS.md": "ed11e350f41c22457f6972235b2e51b3bb1d36a2b09b28988158585ba909e77e",
+      "Attribution_SourceMapAttribute.cs": "3b1e37e546f2b74e8d42baf0dbc3b82301dc1931a0cb82e6e86e79d7e497a4dc",
+      "Directory.Build.targets": "7424a53a847319e9ea56b8b31bc476b685d84b940eabfaa3a17ef2fa9bfe20b3",
+      "LICENSE.md": "c189eb3b9c9bf382f3b89840846f08f8b4f05e9a468905d2ede4975ad6b02239",
+      "MapScript.Abilities.cs": "27744fe65c62afe9fbd52e29c264f9e032d125cd3f766752c5d72ac932aeabff",
+      "MapScript.AbilityVfx.cs": "6e975bbee803dd081ddeb47148587e01774ff667382412eae383aa99675ca28b",
+      "MapScript.Bots.cs": "055373994855764e8303d3d06be0fed041f59663f71287100482eae0721dc31a",
+      "MapScript.cs": "f66748924004643c55805b113729506d9589babd96faa61b3f6737fc868aca08",
+      "MapScript.csproj": "93f1ca64228507560471f36bd50fb1f321b0cee16cd4e88587dd87f37a798ed4",
+      "MapScript.Hud.cs": "a5e52d2a4b4b2c6e75f7b9f36cf9fc7f16a321c2d3b6ba1b6ab011427a73164b",
+      "MapScript.Items.cs": "0f4db79d7d6c9cbb029590769cc87ded9120db147e88a9cdce10a6db342eb049",
+      "MapScript.Shop.cs": "177f8a2e6db75b312a74ced85a6a898830a5d1dc48cc20762db25617035c843a",
+      "MapScript.slnx": "6b5b77b660653b5cd34350fe244e9f2a3e7e344cf23d7efc339e451480582f3d",
+      "MapScript.Terrain.cs": "db22f2cded4f3bc31c84d4e34fddf9cb1bc7bde1cc751f5c181c632841608e95",
+      "MeleeRules.cs": "4e8b6ea0a4992bbfc9272bd5ac19d588380499dff3aa881426e1ea787f263a0e",
+      "metadata.json": "4f9c2ed7abe64b7a080f0c533df0240ed0a9486e86aea9dc445c2f5c087f0985",
+      "NuGet.config": "2211ce92e32f9c93bc98f9172c70cae0d41e5fe750e3a28a245eb754e6c3a389",
+      "temp_map_workspace.slnx": "a29acf8e4ae490cce5f30e0f0c8b0eac95d3d192da239c846ffae8d926432bcb",
+      "terrain.json": "5ab26260aca66578651897f39f9bf675afc2580b9049efade29fc8806f94bb09",
+      "terrain_cliff_splat_indices.exr": "6362f6bfa1244a37ca530d2b75ab3cac8e3f5e39d41b235cf25a53f759ee45e2",
+      "terrain_cliff_splat_weights.exr": "e6c1e0e4b2947862672329b576d6b403ded552149c88152cabe4caccc4fc43e5",
+      "terrain_heights.exr": "34e0223bda46920d2a57465126b31b197a0282dd9832346e7fc1257c317bf4fd",
+      "terrain_pathing.png": "a7fc4079efe2583513fab9c793a9b770850e23d544869db952c075857570d8d8",
+      "terrain_splat_indices.exr": "59b2d3041e1fe2c1de15f3ab013d3b1dce951e0007f4cac0ecc65589543c87d7",
+      "terrain_splat_weights.exr": "9c42d0c0f8fd2e55de5cdb767ce2b2415dc2657de9086132b321e4d3f2a18aac",
+      "terrain_water.exr": "aaf9483e3b10949f4c650f092825a9b2d1332dd26ac165d4f0f9405a764cb49f",
+      ".freebuff/.gitignore": "716e5d94120b15cdac1221eec962037a7b68d3dc5fff1840d728021c256fafb3",
+      "thumbnail.webp": "630fdf9ddcda4bd865bb7446d389f006f8fd881827e6eaa573f45d8cb9a83cac",
+      "wit/game.g.wit": "81b8bf4e8b44d560e90241eaed34ad483a3ebe61e0762a5f004133b18e9fbfb1",
+      "locale/es.json": "a3206d669c5c4770cebb2cc2269ae3b8d9da0e1a793b9b977a5fa926bcf40b28",
+      "lib/Realm.Ecs.dll": "8ded927aa8e4bed8019a2ea823cca39876e9ea881fc6afeb53116d68591a2d5a",
+      "lib/Realm.Ecs.pdb": "0fef209aabd50192b7300656465e318ea67759c4770d851b054cd300e45530b6",
+      "lib/Realm.Ecs.xml": "8640bbfb556498c0958e8548a23c91ddc0c9b6da35df91ff024ef57b4da49c6b",
+      "lib/Realm.EditorAPI.dll": "6178c3c1c5996ea429a21ae1a3801b3c362711c39f0e08c5e955c600b10bd16b",
+      "lib/Realm.EditorAPI.pdb": "732854656128103768d31ae344bc4cc421dee8f9dec8028a99a6d3b2c9a6d424",
+      "lib/Realm.EditorAPI.xml": "0dccafb1a4aeaec7c3a5175fc120be121f25f5b05b6180d561204e2371809934",
+      "lib/Realm.MapAPI.dll": "e80a0b92bda81386967e5147fbb9c7a58bb43238093322816aa898035c792094",
+      "lib/Realm.MapAPI.pdb": "a6de477b60a6b932321e6c8f985617b992f1b9e5118643dabf68b3fd9c33ffee",
+      "lib/Realm.MapAPI.xml": "e44cebc18f8911a53e77a6ea05dead584b696a40ff29c899b465434c1e3dd14a",
+      "bin/script/MapScript.wasm": "41b67d5ba2164bb8bd0fff728c105323c965b6a6100f4d0e2e16a6e242c4daa0"
     }
   }
 }
